@@ -400,6 +400,41 @@ body.logged-in input:focus-visible,body.logged-in select:focus-visible,body.logg
 @media(max-width:650px){.dash-top{padding:12px 14px;gap:8px;flex-wrap:nowrap}.dl-header-mark{height:28px;width:28px}.dl-header-brand{gap:5px}.dl-header-wordmark{width:104px;height:25px}.dl-header-label>span{font-size:7px;letter-spacing:.3px}.dl-header-by{margin-left:3px;padding-left:7px;font-size:9px}.dl-header-by .brik-wordmark{font-size:10px}.dash-user button{padding:7px!important;font-size:10px}.dash-content{padding:18px 13px}.dash-head h1{font-size:28px}}
 @media(max-width:380px){.dl-header-by{display:none}.dl-header-wordmark{width:100px}}
 @media print{.dash-foot,.dl-login-credit{display:none!important}.dl-print-logo{width:165px}}
+
+/* BRIK + DL: mobile contrast corrections, Dec 2026 */
+/* The official DL login SVG has WHITE lettering: always give it dark backdrop. */
+body:not(.logged-in){background:linear-gradient(155deg,#1E1410 0%,#34241D 100%) !important;color:#F3EFE8 !important;}
+body:not(.logged-in)>main.card{background:#1E1410 !important;color:#F3EFE8 !important;border-color:#665344 !important;}
+body:not(.logged-in) .dl-login-emblem{padding:16px 8px 10px;background:#1E1410;border-radius:14px;}
+body:not(.logged-in) .dl-login-logo{filter:none !important;opacity:1 !important;}
+body:not(.logged-in) .dl-login-kicker{color:#D8D0C3 !important;}
+/* The BRIK mark is BR in white and IK in its own orange, on near-black. */
+body:not(.logged-in) .dl-login-credit{background:#0A0A0A !important;border:1px solid #51463B !important;border-radius:12px;padding:16px 12px !important;color:#EDEBE8 !important;}
+body:not(.logged-in) .dl-login-credit>span{color:#EDEBE8 !important;opacity:1 !important;}
+body:not(.logged-in) .dl-login-credit .brik-wordmark{display:inline-flex !important;align-items:baseline;font-family:'Syne',Arial,sans-serif !important;font-weight:800 !important;font-size:26px !important;letter-spacing:-.035em;opacity:1 !important;}
+body:not(.logged-in) .dl-login-credit .brik-br{color:#EDEBE8 !important;}
+body:not(.logged-in) .dl-login-credit .brik-ik{color:#FF4D00 !important;}
+/* IMPORTANT: keep login artwork hidden completely after authentication. */
+body.logged-in>main.card>.dl-login-emblem,
+body.logged-in>main.card>.dl-login-subtitle,
+body.logged-in>main.card>.dl-login-kicker,
+body.logged-in>main.card>.dl-login-credit {display:none !important;}
+/* White header with dark DL logo remains primary; small BRIK is recognizable. */
+body.logged-in .dl-header-by{color:#59524A !important;}
+body.logged-in .dl-header-by .brik-br{color:#0A0A0A !important;}
+body.logged-in .dl-header-by .brik-ik{color:#FF4D00 !important;}
+/* Footer is intentionally branded; keep ample contrast on the cream background. */
+body.logged-in .dl-footer-by{color:#51463E !important;}
+body.logged-in .dl-footer-by .brik-wordmark{color:#0A0A0A !important;font-size:15px !important;}
+body.logged-in .dl-footer-by .brik-br{color:#0A0A0A !important;}
+body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
+@media(max-width:650px){
+ body:not(.logged-in){padding:12px !important;}
+ body:not(.logged-in)>main.card{padding:22px 18px !important;}
+ body:not(.logged-in) .dl-login-logo{max-width:280px !important;width:100% !important;}
+ body.logged-in .dl-footer-by .brik-wordmark{font-size:16px !important;}
+}
+
 </style>
 </head>
 <body>
