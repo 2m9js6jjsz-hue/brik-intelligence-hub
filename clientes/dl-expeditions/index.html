@@ -352,8 +352,16 @@ body:not(.logged-in) .card .secondary{color:#D8D0C3;border-color:#817363}
 .dl-login-kicker{color:#A5957C;letter-spacing:2px;font-size:10px;font-weight:800;text-align:center;margin:23px 0 6px}
 .dl-login-credit{margin:28px auto 0;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:18px;border-top:1px solid #66584b;color:#C8BEAF;text-align:center}
 .dl-login-credit>span{font-size:9px;letter-spacing:1.7px}
-.brik-wordmark{font-family:var(--dl-sans);font-weight:850;letter-spacing:-.65px;font-size:1em;white-space:nowrap}.brik-dot{color:inherit}
-.brik-color{font-size:21px;color:#E0AA8B}.brik-color .brik-dot{color:#E0AA8B}
+/* BRIK brandbook: Syne ExtraBold, tinta #0A0A0A, papel #EDEBE8, acento #FF4D00. */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap');
+.brik-wordmark{font-family:'Syne',Arial,sans-serif;font-weight:800;letter-spacing:.02em;font-size:1em;white-space:nowrap}.brik-br,.brik-ik{display:inline}
+/* A color SOLO en la pantalla de acceso, tal como acordó Pau. */
+.dl-login-credit .brik-color{font-size:23px;color:#EDEBE8}
+.dl-login-credit .brik-color .brik-br{color:#EDEBE8}
+.dl-login-credit .brik-color .brik-ik{color:#FF4D00}
+/* Dentro del sistema la firma BRIK permanece en una sola tinta. */
+.dl-header-by .brik-wordmark,.dl-header-by .brik-br,.dl-header-by .brik-ik{color:#897761}
+.dl-footer-by .brik-wordmark,.dl-footer-by .brik-br,.dl-footer-by .brik-ik{color:#8A775D}
 body.logged-in{background:var(--dl-fondo);color:var(--dl-texto)}
 body.logged-in #app,body.logged-in .dashboard{font-family:var(--dl-sans);color:var(--dl-texto)}
 .dash-top{background:#FCFAF6;border-color:var(--dl-borde);min-height:80px}
