@@ -491,6 +491,13 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
 @media(max-width:650px){.dl-nav-children{margin-left:9px}.dl-nav-children .dash-nav{font-size:13px}.dl-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dl-collection-trigger{padding:12px!important}.dl-collection-trigger strong{font-size:24px}.dl-collection-disclosure{padding:10px}.dl-collection-detail-head h3{font-size:14px}}
 
 
+/* DL · V8: costos comerciales disponibles sólo bajo demanda */
+.quote-internal-details{grid-column:1/-1;background:#f8f5f0;border:1px solid #dfd4c8;border-radius:14px;overflow:hidden;margin-top:8px}
+.quote-internal-details>summary{padding:15px 18px;font-size:13px;font-weight:750;color:#456e77;cursor:pointer;list-style-position:inside}
+.quote-internal-details>summary:focus-visible{outline:3px solid #456e77;outline-offset:-3px}
+.quote-internal-grid{padding:8px 16px 16px}
+.quote-internal-details>.hint{padding:0 16px 15px;margin:0}
+@media(max-width:650px){.quote-internal-grid{grid-template-columns:1fr}}
 /* BRIK · V7: consulta bajo demanda, sin alterar Supabase ni formularios */
 .v7-filter{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:14px 17px;margin:15px 0;background:#f7f2eb;border:1px solid #e0d2c0;border-radius:14px}
 .v7-filter label{display:grid;gap:7px;margin:0;font-size:12px;font-weight:800;color:#365960;min-width:min(100%,260px);flex:1}
@@ -753,7 +760,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             <button id="saveProspect" type="submit">Guardar prospecto</button><button id="cancelProspectEdit" type="button" hidden style="background:#fff;color:#17252c;border:1px solid #ef915d">Cancelar edición</button>
           </form>
           <p id="prospectStatus" class="prospect-status" role="status"></p>
-          <div class="dl-filter-toolbar"><label>Filtrar prospectos por expedición<select id="dlProspectExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlProspectClear" type="button">Mostrar todas</button></div>
+          <div class="dl-filter-toolbar"><label>Consultar prospectos por expedición<select id="dlProspectExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlProspectClear" type="button">Mostrar todas</button></div>
           <div id="prospectMobileList" class="record-mobile-list" aria-label="Prospectos registrados"></div><div class="table-wrap record-desktop-table"><table class="dash-table"><thead><tr><th>Prospecto</th><th>Canal</th><th>Expedición</th><th>Etapa</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="prospectRows"><tr><td colspan="5">Inicia sesión para consultar los registros.</td></tr></tbody></table></div>
           <p class="hint"><strong>Teléfono y correo:</strong> se incorporarán a la ficha de prospecto después de agregar y validar sus columnas en Supabase. No crees otra ficha en Clientes; esperaremos a habilitar el guardado seguro en Prospectos.</p><p class="hint">Los registros se guardan en la nube. Las etapas son etiquetas operativas; valida sus valores con las reglas de tu base de datos.</p>
         </div></section>
@@ -784,7 +791,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             <div id="preparedQuoteNotice" class="booking-summary" hidden style="grid-column:1/-1"></div><button id="saveBooking" type="submit">Guardar reserva</button><button id="cancelBookingEdit" type="button" hidden style="background:#fff;color:#17252c;border:1px solid #ef915d">Cancelar edición</button>
           </form>
           <p id="bookingStatus" class="booking-status" role="status"></p>
-          <div class="dl-filter-toolbar"><label>Filtrar reservas por expedición<select id="dlBookingExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlBookingClear" type="button">Mostrar todas</button></div>
+          <div class="dl-filter-toolbar"><label>Consultar reservas por expedición<select id="dlBookingExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlBookingClear" type="button">Mostrar todas</button></div>
           <div id="bookingMobileList" class="record-mobile-list" aria-label="Reservas registradas"></div><div class="table-wrap record-desktop-table"><table class="dash-table"><thead><tr><th>Expedición</th><th>Prospecto</th><th>Canal</th><th>Viajeros</th><th>Precio unitario</th><th>Total</th><th>Abonado</th><th>Saldo pendiente</th><th>Próximo pago</th><th>Seguimiento</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="bookingRows"><tr><td colspan="8">Inicia sesión para consultar las reservas.</td></tr></tbody></table></div>
           <p class="hint">Solo administración puede registrar reservas. Los usuarios de consulta pueden verlas, sujeto a los permisos RLS de Supabase. Para cambiar estados o registrar pagos se habilitarán módulos específicos.</p>
         </div></section>
@@ -1001,7 +1008,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             </form>
             <p id="quoteStatus" class="master-status" role="status"></p>
             <div id="quoteResult" class="quote-result" aria-live="polite"></div>
-            <p class="hint" id="quoteInternalHint">Resultado estimado = precio total − costo estimado. No equivale a utilidad final: valida impuestos, comisiones, contingencias y costos pendientes. La modalidad por grupo presenta el total del grupo, calculado con el precio unitario multiplicado por viajeros.</p>
+            <p class="hint" id="quoteInternalHint" hidden>Resultado estimado = precio total − costo estimado. No equivale a utilidad final: valida impuestos, comisiones, contingencias y costos pendientes. La modalidad por grupo presenta el total del grupo, calculado con el precio unitario multiplicado por viajeros.</p>
           </div>
           <div class="dash-panel" id="quoteHistoryPanel" style="margin-top:18px">
             <div class="section-head"><h2>Historial de cotizaciones</h2><span id="quoteCount" class="pill">Sin cargar</span></div>
@@ -4294,11 +4301,20 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
         quoteCard('Precio por viajero',qMoney(payload.unit_price_mxn)),
         quoteCard('Cotización total',qMoney(total),`${payload.travelers} viajero(s) · ${payload.quote_type==='group'?'Grupo':'Por viajero'}`)
       ];
-      if(currentRole==='admin')cards.push(
-        quoteCard('Costo total estimado',qMoney(cost)),
-        quoteCard('Comisión de agencia',qMoney(commission),payload.channel==='agency'?`${payload.commission_pct}% · ${quoteAgencies.get(payload.agency_id)?.name||'Agencia'}`:'Venta directa'),
-        quoteCard('Resultado estimado',qMoney(profit),margin===null?'Margen no definido':`Margen estimado ${margin.toFixed(1)}%`)
-      );
+      if(currentRole==='admin'){
+        const extra=document.createElement('details');extra.className='quote-internal-details';
+        const summary=document.createElement('summary');summary.textContent='Ver cálculo interno · costos y comisión (administración)';
+        const grid=document.createElement('div');grid.className='quote-result quote-internal-grid';
+        grid.append(
+          quoteCard('Costo total estimado',qMoney(cost)),
+          quoteCard('Comisión de agencia',qMoney(commission),payload.channel==='agency'?`${payload.commission_pct}% · ${quoteAgencies.get(payload.agency_id)?.name||'Agencia'}`:'Venta directa'),
+          quoteCard('Resultado estimado',qMoney(profit),margin===null?'Margen no definido':`Margen estimado ${margin.toFixed(1)}%`)
+        );
+        const description=document.getElementById('quoteInternalHint');
+        if(description){const note=description.cloneNode(true);note.removeAttribute('id');note.hidden=false;extra.append(summary,grid,note);}else extra.append(summary,grid);
+        cards.push(extra);
+      }
+      document.getElementById('quoteInternalHint').hidden=true;
       qResult.replaceChildren(...cards);
       return payload;
     }
@@ -4307,7 +4323,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       document.querySelector('#saveQuote').hidden=currentRole!=='admin';
       document.querySelector('#quoteHistoryPanel').hidden=currentRole!=='admin';
       qProspect.closest('label').hidden=currentRole!=='admin';
-      document.getElementById('quoteInternalHint').hidden=currentRole!=='admin';
+      document.getElementById('quoteInternalHint').hidden=true;
       // Los costos se siguen calculando internamente, pero no se solicitan al cotizar.
       const [exps,quotes,prospects,agencies]=await Promise.all([
         supabase.from('expeditions').select('id,name,departure_date,return_date,capacity,public_price_mxn,provider_cost_per_traveler_mxn,coordinator_cost_mxn,fixed_allocated_mxn').order('name'),
@@ -4717,8 +4733,6 @@ document.addEventListener('focusin',function(ev){
   const settings=[
    ['agencyMasterRows','Agencia',0],
    ['expMasterRows','Expedición',0],
-   ['prospectRows','Expedición',2],
-   ['bookingRows','Expedición',0],
    ['clientRows','Cliente',0],
    ['paymentRows','Expedición',3],
    ['expenseRows','Expedición',1],
@@ -4827,8 +4841,27 @@ document.addEventListener('focusin',function(ev){
     new MutationObserver(sync).observe(alertParent,{childList:true,subtree:false});
     sync();
   }
+  function attachNativeExpeditionFilter(filterId,resetId,rowsId,mobileId){
+    const select=document.getElementById(filterId),reset=document.getElementById(resetId);
+    const tbody=document.getElementById(rowsId),mobile=document.getElementById(mobileId);
+    const desktop=tbody?.closest('table')?.closest('.table-wrap');
+    if(!select||!tbody||!desktop)return;
+    let activated=false;
+    const toggle=()=>{
+      const shouldShow=activated;
+      desktop.classList.toggle('v7-data-hidden',!shouldShow);
+      if(mobile)mobile.classList.toggle('v7-data-hidden',!shouldShow);
+    };
+    // One source of truth: original Supabase-backed filter drives which rows load.
+    select.addEventListener('change',()=>{activated=true;toggle();});
+    reset?.addEventListener('click',()=>{activated=true;toggle();});
+    new MutationObserver(toggle).observe(tbody,{childList:true});
+    toggle();
+  }
   function init(){
     settings.forEach(item=>attachTable(...item));
+    attachNativeExpeditionFilter('dlProspectExpFilter','dlProspectClear','prospectRows','prospectMobileList');
+    attachNativeExpeditionFilter('dlBookingExpFilter','dlBookingClear','bookingRows','bookingMobileList');
     for(const id of ['scheduleReceivedList','scheduleBookingList','scheduleProviderList'])attachCardList(id);
     attachAlertList();
   }
