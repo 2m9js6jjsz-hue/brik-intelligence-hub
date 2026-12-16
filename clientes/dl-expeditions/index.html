@@ -475,6 +475,45 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
 .crm-highlight span{font-size:10px;color:#73685d;display:block;margin-top:6px}
 @media(max-width:1050px){.crm-alert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-report-highlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.crm-v3-intro{padding:18px 16px}.crm-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.crm-quick-actions button{padding:11px 7px;font-size:11px}.crm-alert-grid{grid-template-columns:1fr}.crm-alerts-panel{padding:13px}.crm-alerts-head{align-items:flex-start}.crm-alerts-head button{font-size:11px;padding:9px}.crm-report-tools label{min-width:100%}.crm-report-tools button{width:100%}.crm-fold summary{font-size:14px;padding:13px}.crm-fold-body{padding:12px}.crm-report-highlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* DL Expeditions · V4: inteligencia visual progresiva y segura (solo lectura) */
+.crm-v4-visual{background:#fff;border:1px solid #ded6cb;border-radius:18px;padding:18px;margin:0 0 17px}
+.crm-v4-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.crm-v4-head h3{margin:4px 0 0;font-family:Georgia,serif;color:#1e1410;font-size:23px}
+.crm-v4-eyebrow{color:#456e77;letter-spacing:1.7px;font-size:10px;font-weight:800;text-transform:uppercase}
+.crm-v4-sub{font-size:11px;color:#766d63;line-height:1.4}
+.crm-v4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.crm-v4-card{background:#faf8f4;border:1px solid #e7dfd5;border-radius:14px;padding:16px;min-width:0}
+.crm-v4-card h4{font-size:13px;color:#1e1410;margin:0 0 12px}
+.crm-v4-foot{display:flex;gap:12px;flex-wrap:wrap;color:#5c5148;font-size:11px;margin-top:10px}
+.crm-v4-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.crm-v4-donut-row{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+.crm-v4-donut{width:130px;height:130px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#456e77 0deg,#d4c8b6 0deg 360deg);position:relative}
+.crm-v4-donut::before{content:'';position:absolute;inset:24px;background:#faf8f4;border-radius:50%}
+.crm-v4-donut strong{z-index:1;color:#1e1410;font-size:24px}
+.crm-v4-legend{display:grid;gap:8px;font-size:12px;line-height:1.4}
+.crm-v4-barrow{margin:0 0 12px}
+.crm-v4-barlabel{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:5px;color:#44382e}
+.crm-v4-barlabel span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.crm-v4-track{height:12px;background:#e8e1d6;border-radius:9px;overflow:hidden;display:flex}
+.crm-v4-fill{height:100%;display:block;min-width:0;transition:width .3s ease}
+.crm-v4-insight{display:flex;align-items:flex-start;gap:9px;background:#edf3f4;border:1px solid #d1e0e2;color:#28525d;padding:12px 14px;border-radius:12px;margin-top:12px;font-size:12px;line-height:1.5}
+.crm-v4-faint{font-size:12px;color:#796f66;line-height:1.5}
+.crm-v4-switches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.crm-v4-switches button{width:auto;margin:0;padding:10px 14px;color:#345b64;background:#fff;border:1px solid #c9d4d2;border-radius:9px;font-size:12px;cursor:pointer;font-weight:750}
+.crm-v4-switches button[aria-pressed="true"]{background:#1e1410;color:#fff;border-color:#1e1410}
+.crm-v4-raw{background:#fff;border:1px solid #ddd3c6;border-radius:15px;padding:17px}
+.crm-v4-raw-tools{display:flex;gap:11px;justify-content:space-between;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.crm-v4-raw-tools input{width:min(340px,100%);border:1px solid #cfc6bc;border-radius:8px;padding:10px;font-size:13px}
+.crm-v4-raw button{width:auto!important;margin:0!important;padding:9px 12px!important}
+.crm-v4-raw .table-wrap{overflow-x:auto!important}
+.crm-v4-raw table{width:100%;border-collapse:collapse;font-size:12px;min-width:740px}
+.crm-v4-raw th,.crm-v4-raw td{padding:10px;border-bottom:1px solid #eee7dc;text-align:left;white-space:nowrap}
+.crm-v4-raw th{background:#f2eee8;font-weight:800}
+.crm-v4-raw th button{background:transparent!important;color:#1e1410!important;border:0!important;padding:0!important;font-size:11px!important}
+.crm-v4-raw-meta{font-size:11px;color:#746960;margin:8px 0}
+.crm-v4-hidden{display:none!important}
+@media(max-width:790px){.crm-v4-grid{grid-template-columns:1fr}.crm-v4-card{padding:13px}.crm-v4-visual{padding:13px}.crm-v4-donut{width:110px;height:110px}.crm-v4-donut::before{inset:20px}.crm-v4-head h3{font-size:20px}}
 </style>
 </head>
 <body>
@@ -539,6 +578,11 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
  <p class="crm-alert-disclaimer" id="crmAlertsNote">No se envían correos ni se modifican registros. Las alertas dependen de la lectura autorizada de Supabase.</p>
 </section>
 
+<section id="crmV4Home" class="crm-v4-visual" aria-label="Lectura visual del negocio">
+  <div class="crm-v4-head"><div><span class="crm-v4-eyebrow">VISTA RÁPIDA · PANEL EJECUTIVO</span><h3>Así va el negocio</h3></div><span class="crm-v4-sub">Cifras accesibles de Supabase · registros de prueba</span></div>
+  <div class="crm-v4-grid"><article class="crm-v4-card"><h4>Cobrado frente a pendiente</h4><div id="crmV4HomeCollection" class="crm-v4-faint">Consultando información...</div></article><article class="crm-v4-card"><h4>Viajeros por expedición</h4><div id="crmV4HomeTravelers" class="crm-v4-faint">Consultando información...</div></article></div>
+  <div id="crmV4HomeInsight" class="crm-v4-insight" role="status">Los indicadores visuales se calculan cuando se completa la consulta.</div>
+</section>
 <div class="dash-panel" style="margin-bottom:17px">
   <div class="executive-toolbar"><div><div class="dash-kicker">VISTA EJECUTIVA</div><h2 style="margin:6px 0">Resultados de expediciones</h2><p class="hint" style="margin:0">Indicadores actualizados desde Supabase, sin duplicar registros.</p></div>
     <label for="executiveExpedition">Filtrar expedición<select id="executiveExpedition"><option value="">Todas las expediciones</option></select></label></div>
@@ -906,6 +950,31 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
 <p id="crmExportStatus" class="crm-export-status" role="status">La exportación respeta los permisos de la sesión y el filtro de expedición.</p>
 </div>
 <div id="crmReportHighlights" class="crm-report-highlights"><div class="crm-alert crm-info">Abre Reportes para consultar los indicadores de Supabase.</div></div>
+<div id="crmV4Nav" class="crm-v4-switches" aria-label="Tipo de análisis">
+<button type="button" data-v4-mode="visual" aria-pressed="true">◉ Vista gráfica</button>
+<button type="button" data-v4-mode="detail" aria-pressed="false">▤ Datos detallados</button>
+</div>
+<div id="crmV4Visual" class="crm-v4-visual" aria-label="Gráficos de reportes">
+<div class="crm-v4-head"><div><span class="crm-v4-eyebrow">ANÁLISIS VISUAL</span><h3>El negocio en gráficos</h3></div><span class="crm-v4-sub">Filtrar expedición arriba · cifras registradas, no utilidad</span></div>
+<div class="crm-v4-grid">
+ <article class="crm-v4-card"><h4>Estado de cobranza</h4><div id="crmV4ReportDonut" class="crm-v4-faint">Consultando información...</div></article>
+ <article class="crm-v4-card"><h4>Reservas por expedición</h4><div id="crmV4ReportBookings" class="crm-v4-faint">Consultando información...</div></article>
+ <article class="crm-v4-card"><h4>Valor reservado y cobrado · MXN</h4><div id="crmV4ReportValue" class="crm-v4-faint">Consultando información...</div></article>
+ <article class="crm-v4-card"><h4>Gastos registrados por expedición · MXN</h4><div id="crmV4ReportCosts" class="crm-v4-faint">Consultando información...</div></article>
+</div><div id="crmV4ReportInsight" class="crm-v4-insight" role="status">Se mostrará una conclusión breve al terminar la consulta.</div>
+<div class="crm-v4-switches" style="margin-top:16px;margin-bottom:4px" id="crmV4Categories" aria-label="Área del análisis">
+<button type="button" data-v4-category="commercial" aria-pressed="true">Comercial</button>
+<button type="button" data-v4-category="finance" aria-pressed="false">Finanzas</button>
+<button type="button" data-v4-category="operations" aria-pressed="false">Operaciones</button>
+<button type="button" data-v4-category="quality" aria-pressed="false">Calidad y alertas</button>
+</div><p class="crm-v4-faint" style="margin:0">Selecciona un área y abre únicamente el detalle que necesites.</p></div>
+<div id="crmV4Raw" class="crm-v4-raw crm-v4-hidden" aria-label="Datos detallados">
+<div class="crm-v4-head"><div><span class="crm-v4-eyebrow">CONSULTA DETALLADA</span><h3>Datos por expedición</h3></div><span class="crm-v4-sub">Tablas y exportación de consulta</span></div>
+<div class="crm-v4-raw-tools"><label style="font-size:12px;font-weight:700">Buscar expedición<br><input id="crmV4RawSearch" type="search" placeholder="Escribe un destino..." autocomplete="off"></label><button type="button" id="crmV4RawExport">↓ Exportar tabla (CSV)</button></div>
+<p class="crm-v4-raw-meta" id="crmV4RawCount">Esperando consulta autorizada.</p>
+<div class="table-wrap"><table><thead><tr id="crmV4RawHead"></tr></thead><tbody id="crmV4RawBody"></tbody></table></div>
+<p class="crm-v4-faint">Los importes incluyen los registros visibles de prueba; el flujo neto no representa utilidad contable. El CSV respeta el filtro y la búsqueda actuales.</p>
+</div>
 <p class="crm-report-count" id="crmReportNote">Abre únicamente el panel que necesites. Los datos originales permanecen disponibles.</p>
 
           <div class="dash-panel" style="margin-bottom:18px">
@@ -1913,6 +1982,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         td.colSpan=8;td.textContent='No hay expediciones registradas.';tr.appendChild(td);comparisonRows.appendChild(tr);
         comparisonCards.textContent='No hay expediciones registradas.';
       }
+      v4DrawHome(executiveSnapshot,selected);
       fEl('executiveNote').textContent=(partial?'ATENCIÓN: alguna consulta alcanzó 1,000 registros; las cifras podrían ser parciales. ':'')+(conflicts?`${conflicts} reserva(s) tienen un canal distinto al del prospecto; se clasifican por el origen del prospecto. Revisa los registros antes de producción. `:'')+(unidentified?`${unidentified} reserva(s) de agencia sin nombre identificable. `:'')+'ATENCIÓN: el panel ejecutivo aún mezcla reservas de prueba y reales; los gastos no tienen clasificación verificada. No usar como reporte real. Los cobros corresponden a reservas activas. Los pagos de reservas canceladas quedan fuera de esta vista; revisa Finanzas para conciliarlos. El flujo neto no es utilidad. Ocupación = viajeros reservados / capacidad.';
     }
     fEl('executiveExpedition').addEventListener('change',drawExecutive);
@@ -2314,6 +2384,110 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     document.getElementById('auditEnvironment')?.addEventListener('change',()=>{if(currentRole)loadDataAudit();});
 
 
+
+    // DL V4: gráficos derivados exclusivamente de registros visibles; sin nuevas consultas ni escrituras.
+    const v4Money=x=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(x)||0);
+    const v4Number=x=>Math.max(0,Number(x)||0);
+    function v4BarRows(host,items,{money=false,color='#456e77',secondaryKey=null}={}){
+      if(!host)return;host.replaceChildren();
+      if(!items.length){host.textContent='Sin registros disponibles para el filtro.';return;}
+      const max=Math.max(1,...items.map(i=>v4Number(i.value)),...items.map(i=>v4Number(i.secondary)));
+      items.slice(0,7).forEach(item=>{
+        const row=document.createElement('div');row.className='crm-v4-barrow';
+        const head=document.createElement('div');head.className='crm-v4-barlabel';
+        const label=document.createElement('span');label.textContent=item.label;
+        const value=document.createElement('strong');value.textContent=money?v4Money(item.value):String(v4Number(item.value));
+        head.append(label,value);const track=document.createElement('div');track.className='crm-v4-track';
+        const bar=document.createElement('span');bar.className='crm-v4-fill';bar.style.width=(v4Number(item.value)/max*100)+'%';bar.style.background=color;track.appendChild(bar);
+        if(secondaryKey){const extra=document.createElement('span');extra.className='crm-v4-fill';extra.style.width=(v4Number(item.secondary)/max*100)+'%';extra.style.background='#a5957c';extra.title='Cobrado: '+v4Money(item.secondary);track.appendChild(extra);}
+        row.append(head,track);host.appendChild(row);
+      });
+    }
+    function v4Donut(host,collected,planned){
+      if(!host)return;host.replaceChildren();
+      if(planned<=0){host.textContent='No hay valor reservado para calcular el porcentaje.';return;}
+      const ratio=Math.min(100,Math.max(0,collected/planned*100));
+      const wrap=document.createElement('div');wrap.className='crm-v4-donut-row';
+      const donut=document.createElement('div');donut.className='crm-v4-donut';donut.style.background=`conic-gradient(#456e77 0deg ${ratio*3.6}deg,#d5c8b6 ${ratio*3.6}deg 360deg)`;
+      const center=document.createElement('strong');center.textContent=ratio.toLocaleString('es-MX',{maximumFractionDigits:1})+'%';donut.append(center);
+      const legend=document.createElement('div');legend.className='crm-v4-legend';
+      [[`Cobrado · ${v4Money(collected)}`,'#456e77'],[`Pendiente estimado · ${v4Money(Math.max(0,planned-collected))}`,'#a5957c']].forEach(([label,color])=>{
+        const line=document.createElement('div'),dot=document.createElement('span');dot.className='crm-v4-dot';dot.style.background=color;line.append(dot,document.createTextNode(label));legend.append(line);
+      });
+      wrap.append(donut,legend);host.append(wrap);
+    }
+    function v4DrawHome(snapshot,selected){
+      const collection=document.getElementById('crmV4HomeCollection'),travelerHost=document.getElementById('crmV4HomeTravelers'),insight=document.getElementById('crmV4HomeInsight');
+      if(!collection||!snapshot)return;
+      if(snapshot.partial){collection.textContent='Consulta parcial: se ocultan los gráficos.';travelerHost.textContent='Revisa los límites de lectura.';insight.textContent='No se muestran conclusiones con datos incompletos.';return;}
+      const active=snapshot.bookings.filter(b=>b.status!=='cancelled'&&(!selected||String(b.expedition_id)===String(selected)));
+      const ids=new Set(active.map(b=>String(b.id)));
+      const reserved=active.reduce((n,b)=>n+v4Number(b.travelers)*v4Number(b.unit_price_mxn),0);
+      const collected=snapshot.payments.filter(p=>ids.has(String(p.booking_id))).reduce((n,p)=>n+v4Number(p.amount_mxn),0);
+      v4Donut(collection,collected,reserved);
+      const items=snapshot.expeditions.filter(e=>!selected||String(e.id)===String(selected)).map(e=>({label:e.name||'Sin nombre',value:active.filter(b=>String(b.expedition_id)===String(e.id)).reduce((n,b)=>n+v4Number(b.travelers),0)})).sort((a,b)=>b.value-a.value);
+      v4BarRows(travelerHost,items);
+      insight.textContent=reserved>0?`Cobrado: ${(collected/reserved*100).toLocaleString('es-MX',{maximumFractionDigits:1})}% del valor reservado. ${v4Money(Math.max(0,reserved-collected))} pendiente de cobro. Consulta el calendario para comprobar vencimientos.`:'No hay valor reservado en esta selección; consulta Prospectos y Reservas para ver oportunidades.';
+    }
+    const v4RawHeaders=[['Expedición','expedicion'],['Reservas','reservas'],['Viajeros','viajeros'],['Reservado MXN','valor_reservado_mxn'],['Cobrado MXN','cobrado_mxn'],['Pendiente MXN','saldo_pendiente_mxn'],['Gastos MXN','gastos_mxn'],['Flujo neto MXN','flujo_neto_mxn']];
+    let v4RawSort='expedicion',v4RawAsc=true,v4Category='commercial';
+    function v4VisibleRaw(){
+      const search=(document.getElementById('crmV4RawSearch')?.value||'').trim().toLocaleLowerCase('es');
+      return crmFilteredReport().filter(r=>String(r.expedicion||'').toLocaleLowerCase('es').includes(search)).sort((a,b)=>{
+        const av=a[v4RawSort],bv=b[v4RawSort];const diff=v4RawSort==='expedicion'?String(av||'').localeCompare(String(bv||''),'es'):v4Number(av)-v4Number(bv);return v4RawAsc?diff:-diff;
+      });
+    }
+    function v4DrawRaw(){
+      const head=document.getElementById('crmV4RawHead'),body=document.getElementById('crmV4RawBody'),count=document.getElementById('crmV4RawCount');if(!head||!body)return;
+      head.replaceChildren();body.replaceChildren();
+      v4RawHeaders.forEach(([label,key])=>{const th=document.createElement('th'),btn=document.createElement('button');btn.type='button';btn.textContent=label+(v4RawSort===key?(v4RawAsc?' ↑':' ↓'):'');btn.addEventListener('click',()=>{if(v4RawSort===key)v4RawAsc=!v4RawAsc;else{v4RawSort=key;v4RawAsc=true;}v4DrawRaw();});th.append(btn);head.append(th);});
+      if(!crmReportReady){count.textContent='Consulta pendiente o incompleta; no se muestran datos.';return;}
+      const rows=v4VisibleRaw();count.textContent=`${rows.length} expedición(es) · datos permitidos por tu sesión`;
+      rows.forEach(r=>{const tr=document.createElement('tr');v4RawHeaders.forEach(([_,key])=>{const td=document.createElement('td');td.textContent=key==='expedicion'?String(r[key]||'Sin nombre'):key.endsWith('_mxn')?v4Money(r[key]):String(v4Number(r[key]));tr.append(td);});body.append(tr);});
+      if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='No hay registros para los filtros seleccionados.';tr.append(td);body.append(tr);}
+    }
+    function v4DrawReports(){
+      const d=document.getElementById('crmV4ReportDonut'),bs=document.getElementById('crmV4ReportBookings'),val=document.getElementById('crmV4ReportValue'),cost=document.getElementById('crmV4ReportCosts'),ins=document.getElementById('crmV4ReportInsight');if(!d)return;
+      if(!crmReportReady){[d,bs,val,cost].forEach(el=>el.textContent='Consulta pendiente o incompleta.');ins.textContent='Verifica la conexión y los permisos de lectura antes de interpretar resultados.';v4DrawRaw();return;}
+      const rows=crmFilteredReport(),sum=k=>rows.reduce((n,r)=>n+v4Number(r[k]),0),reserved=sum('valor_reservado_mxn'),collected=sum('cobrado_mxn');
+      v4Donut(d,collected,reserved);
+      v4BarRows(bs,rows.map(r=>({label:r.expedicion||'Sin nombre',value:r.reservas})).sort((a,b)=>b.value-a.value));
+      v4BarRows(val,rows.map(r=>({label:r.expedicion||'Sin nombre',value:r.valor_reservado_mxn,secondary:r.cobrado_mxn})).sort((a,b)=>b.value-a.value),{money:true,secondaryKey:'cobrado'});
+      v4BarRows(cost,rows.map(r=>({label:r.expedicion||'Sin nombre',value:r.gastos_mxn})).sort((a,b)=>b.value-a.value),{money:true,color:'#a5957c'});
+      const top=rows.slice().sort((a,b)=>v4Number(b.valor_reservado_mxn)-v4Number(a.valor_reservado_mxn))[0];
+      ins.textContent=rows.length?`${top?.expedicion||'Una expedición'} concentra el mayor valor reservado de esta selección. ${v4Money(Math.max(0,reserved-collected))} continúa pendiente; revisa sus vencimientos en Calendario de pagos. No equivale a rentabilidad.`:'Sin expediciones para esta selección. Cambia el filtro para explorar otras.';
+      v4DrawRaw();
+    }
+    function v4Classify(label){
+      const l=label.toLowerCase();
+      if(/calidad|alertas/.test(l))return 'quality';
+      if(/rentabilidad|financiera|económica|cobros|resultados por expedición/.test(l))return 'finance';
+      if(/ocupación|proyección/.test(l))return 'operations';
+      return 'commercial';
+    }
+    function v4SelectCategory(category){
+      v4Category=category;
+      document.querySelectorAll('#crmV4Categories [data-v4-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v4Category===category)));
+      document.querySelectorAll('section[data-section="reportes"] > details.crm-fold').forEach(p=>{
+        const show=v4Classify(p.querySelector('summary')?.textContent||'')===category;
+        p.classList.toggle('crm-v4-hidden',!show);if(!show)p.open=false;
+      });
+    }
+    function v4ToggleMode(mode){
+      document.querySelectorAll('#crmV4Nav [data-v4-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v4Mode===mode)));
+      document.getElementById('crmV4Visual')?.classList.toggle('crm-v4-hidden',mode!=='visual');
+      document.getElementById('crmV4Raw')?.classList.toggle('crm-v4-hidden',mode!=='detail');
+      document.querySelectorAll('section[data-section="reportes"] > details.crm-fold').forEach(p=>p.classList.toggle('crm-v4-hidden',mode!=='visual'||v4Classify(p.querySelector('summary')?.textContent||'')!==v4Category));
+      if(mode==='detail')v4DrawRaw();
+    }
+    document.querySelectorAll('#crmV4Nav [data-v4-mode]').forEach(b=>b.addEventListener('click',()=>v4ToggleMode(b.dataset.v4Mode)));
+    document.querySelectorAll('#crmV4Categories [data-v4-category]').forEach(b=>b.addEventListener('click',()=>v4SelectCategory(b.dataset.v4Category)));
+    document.getElementById('crmV4RawSearch')?.addEventListener('input',v4DrawRaw);
+    document.getElementById('crmV4RawExport')?.addEventListener('click',()=>{
+      if(!crmReportReady){document.getElementById('crmV4RawCount').textContent='No se exportan datos incompletos.';return;}
+      const rows=v4VisibleRaw();crmSaveCsv(v4RawHeaders.map(x=>x[0]),rows.map(r=>v4RawHeaders.map(([_,k])=>k==='expedicion'?r[k]||'':v4Number(r[k]))),'DL_Expediciones_Consulta_'+new Date().toISOString().slice(0,10)+'.csv');
+    });
+
     // CRM V3: únicamente lecturas y exportación local con sesión autorizada.
     let crmReportRecords=[],crmReportReady=false,crmLoadingAlerts=false;
     const crmById=id=>document.getElementById(id);
@@ -2331,7 +2505,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       crmReportExpOptions();
       const host=crmById('crmReportHighlights');if(!host)return;
       host.replaceChildren();const note=crmById('crmReportNote');
-      if(!crmReportReady){host.innerHTML='<div class="crm-alert crm-amber"><strong>Validación pendiente</strong><small>No se mostrarán indicadores como completos hasta confirmar la consulta de Supabase.</small></div>';if(note)note.textContent='Consulta incompleta, en curso o sin autorización. No exportes cifras parciales.';return;}
+      if(!crmReportReady){host.innerHTML='<div class="crm-alert crm-amber"><strong>Validación pendiente</strong><small>No se mostrarán indicadores como completos hasta confirmar la consulta de Supabase.</small></div>';if(note)note.textContent='Consulta incompleta, en curso o sin autorización. No exportes cifras parciales.';v4DrawReports();return;}
       const rows=crmFilteredReport();
       const specs=[['Reservas activas','reservas',false],['Viajeros','viajeros',false],['Cobrado (MXN)','cobrado_mxn',true],['Por cobrar (MXN)','saldo_pendiente_mxn',true]];
       for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);host.append(card)}
@@ -2340,6 +2514,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         const keys=['reservas','viajeros','valor_reservado_mxn','cobrado_mxn','gastos_mxn','flujo_neto_mxn','saldo_pendiente_mxn'];
         [...totalHost.children].forEach((node,i)=>{const strong=node.querySelector('strong'),key=keys[i];if(strong&&key){const sum=rows.reduce((n,r)=>n+Number(r[key]||0),0);strong.textContent=key.endsWith('_mxn')?mxn(sum):String(sum);}});
       }
+      v4DrawReports();
       const tb=crmById('reportRows');if(tb){[...tb.rows].forEach((tr,i)=>tr.hidden=!!crmById('crmReportExpedition').value&&String(crmReportRecords[i]?.expedition_id)!==crmById('crmReportExpedition').value);}
     }
     function crmFoldPanels(){
@@ -2459,6 +2634,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       finally{btn.disabled=false;}
     }
     crmFoldPanels();
+    v4SelectCategory('commercial');
     crmById('crmReportExpedition')?.addEventListener('change',crmRenderReportHighlights);
     crmById('crmExport')?.addEventListener('click',crmExportData);
     crmById('crmRefreshAlerts')?.addEventListener('click',crmLoadAlerts);
