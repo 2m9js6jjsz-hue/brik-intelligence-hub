@@ -760,7 +760,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             <button id="saveProspect" type="submit">Guardar prospecto</button><button id="cancelProspectEdit" type="button" hidden style="background:#fff;color:#17252c;border:1px solid #ef915d">Cancelar edición</button>
           </form>
           <p id="prospectStatus" class="prospect-status" role="status"></p>
-          <div class="dl-filter-toolbar"><label>Consultar prospectos por expedición<select id="dlProspectExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlProspectClear" type="button">Mostrar todas</button></div>
+          <div class="dl-filter-toolbar"><label>Consultar prospectos por expedición<select id="dlProspectExpFilter"><option value="">Seleccionar para consultar</option><option value="__all__">Todas las expediciones</option></select></label><button class="outline-btn" id="dlProspectClear" type="button">Mostrar todas</button></div>
           <div id="prospectMobileList" class="record-mobile-list" aria-label="Prospectos registrados"></div><div class="table-wrap record-desktop-table"><table class="dash-table"><thead><tr><th>Prospecto</th><th>Canal</th><th>Expedición</th><th>Etapa</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="prospectRows"><tr><td colspan="5">Inicia sesión para consultar los registros.</td></tr></tbody></table></div>
           <p class="hint"><strong>Teléfono y correo:</strong> se incorporarán a la ficha de prospecto después de agregar y validar sus columnas en Supabase. No crees otra ficha en Clientes; esperaremos a habilitar el guardado seguro en Prospectos.</p><p class="hint">Los registros se guardan en la nube. Las etapas son etiquetas operativas; valida sus valores con las reglas de tu base de datos.</p>
         </div></section>
@@ -791,7 +791,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             <div id="preparedQuoteNotice" class="booking-summary" hidden style="grid-column:1/-1"></div><button id="saveBooking" type="submit">Guardar reserva</button><button id="cancelBookingEdit" type="button" hidden style="background:#fff;color:#17252c;border:1px solid #ef915d">Cancelar edición</button>
           </form>
           <p id="bookingStatus" class="booking-status" role="status"></p>
-          <div class="dl-filter-toolbar"><label>Consultar reservas por expedición<select id="dlBookingExpFilter"><option value="">Todas las expediciones</option></select></label><button class="outline-btn" id="dlBookingClear" type="button">Mostrar todas</button></div>
+          <div class="dl-filter-toolbar"><label>Consultar reservas por expedición<select id="dlBookingExpFilter"><option value="">Seleccionar para consultar</option><option value="__all__">Todas las expediciones</option></select></label><button class="outline-btn" id="dlBookingClear" type="button">Mostrar todas</button></div>
           <div id="bookingMobileList" class="record-mobile-list" aria-label="Reservas registradas"></div><div class="table-wrap record-desktop-table"><table class="dash-table"><thead><tr><th>Expedición</th><th>Prospecto</th><th>Canal</th><th>Viajeros</th><th>Precio unitario</th><th>Total</th><th>Abonado</th><th>Saldo pendiente</th><th>Próximo pago</th><th>Seguimiento</th><th>Estado</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="bookingRows"><tr><td colspan="8">Inicia sesión para consultar las reservas.</td></tr></tbody></table></div>
           <p class="hint">Solo administración puede registrar reservas. Los usuarios de consulta pueden verlas, sujeto a los permisos RLS de Supabase. Para cambiar estados o registrar pagos se habilitarán módulos específicos.</p>
         </div></section>
@@ -1348,17 +1348,17 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
     function putCell(row,value){const cell=document.createElement('td');if(value && typeof value==='object'){if(value.html!=null)cell.innerHTML=String(value.html);else if(value.nodeType)cell.appendChild(value);else cell.textContent=value.text!=null?String(value.text):(value==null?'—':String(value));}else cell.textContent=value==null?'—':String(value);row.appendChild(cell);}
     function dlFillExpeditionFilter(id,options){
       const select=document.getElementById(id);if(!select)return;
-      const prev=select.value;select.replaceChildren(new Option('Todas las expediciones',''));
+      const prev=select.value;select.replaceChildren(new Option('Seleccionar para consultar',''),new Option('Todas las expediciones','__all__'));
       const seen=new Set();
       for(const e of options||[]){if(!e?.id||seen.has(e.id))continue;seen.add(e.id);select.add(new Option(e.name||'Expedición',e.id));}
-      select.value=seen.has(prev)?prev:'';
+      select.value=prev==='__all__'||seen.has(prev)?prev:'';
     }
     for(const [id,clear,callback] of [
       ['dlProspectExpFilter','dlProspectClear',()=>loadProspects()],
       ['dlBookingExpFilter','dlBookingClear',()=>loadBookings()]
     ]){
       document.getElementById(id).addEventListener('change',callback);
-      document.getElementById(clear).addEventListener('click',()=>{document.getElementById(id).value='';callback();});
+      document.getElementById(clear).addEventListener('click',()=>{document.getElementById(id).value='__all__';callback();});
     }
     function mobileRecordCard(title,fields,buttonText,onClick){
       const card=document.createElement('article');card.className='record-mobile-card';
@@ -1397,7 +1397,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       const prospectMobileList=document.querySelector('#prospectMobileList');prospectMobileList.replaceChildren();
       dlFillExpeditionFilter('dlProspectExpFilter',expResult.data||[]);
       const chosenProspectExp=document.getElementById('dlProspectExpFilter').value;
-      const prospects=[...(prosResult.data||[])].filter(p=>!chosenProspectExp||p.expedition_id===chosenProspectExp).sort((a,b)=>String(a.alias||'').localeCompare(String(b.alias||''),'es',{sensitivity:'base'}));
+      const prospects=[...(prosResult.data||[])].filter(p=>!chosenProspectExp||chosenProspectExp==='__all__'||p.expedition_id===chosenProspectExp).sort((a,b)=>String(a.alias||'').localeCompare(String(b.alias||''),'es',{sensitivity:'base'}));
       if(!prospects.length){const tr=document.createElement('tr');putCell(tr,'Todavía no hay prospectos registrados.');prospectRows.appendChild(tr);prospectRows.firstChild.firstChild.colSpan=6;prospectMobileList.textContent='Todavía no hay prospectos registrados.';}
       for(const p of prospects){
         const tr=document.createElement('tr');
@@ -1782,7 +1782,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       bookingRecords=new Map(allBookingRecords.map(b=>[b.id,b]));
       dlFillExpeditionFilter('dlBookingExpFilter',expRes.data||[]);
       const chosenBookingExp=document.getElementById('dlBookingExpFilter').value;
-      const records=allBookingRecords.filter(b=>!chosenBookingExp||b.expedition_id===chosenBookingExp);
+      const records=allBookingRecords.filter(b=>!chosenBookingExp||chosenBookingExp==='__all__'||b.expedition_id===chosenBookingExp);
       // Reconstruir el selector con las reservas actuales, evitando prospectos ya reservados.
       syncBookingProspect();
       const paidByBooking=new Map();
@@ -4846,15 +4846,15 @@ document.addEventListener('focusin',function(ev){
     const tbody=document.getElementById(rowsId),mobile=document.getElementById(mobileId);
     const desktop=tbody?.closest('table')?.closest('.table-wrap');
     if(!select||!tbody||!desktop)return;
-    let activated=false;
     const toggle=()=>{
-      const shouldShow=activated;
+      // Un estado vacio significa ocultar, no "todos". El valor __all__ muestra todo.
+      const shouldShow=Boolean(select.value);
       desktop.classList.toggle('v7-data-hidden',!shouldShow);
       if(mobile)mobile.classList.toggle('v7-data-hidden',!shouldShow);
     };
-    // One source of truth: original Supabase-backed filter drives which rows load.
-    select.addEventListener('change',()=>{activated=true;toggle();});
-    reset?.addEventListener('click',()=>{activated=true;toggle();});
+    // El mismo selector nativo controla consulta y visibilidad, sin duplicar filtros.
+    select.addEventListener('change',toggle);
+    reset?.addEventListener('click',()=>{select.value='__all__';toggle();});
     new MutationObserver(toggle).observe(tbody,{childList:true});
     toggle();
   }
