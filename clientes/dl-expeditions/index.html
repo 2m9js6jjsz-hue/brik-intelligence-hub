@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <title>DL Expeditions | Acceso diagnosticado · by BRIK</title>
+  <title>DL Expeditions | Centro de operaciones V6 · by BRIK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap" rel="stylesheet"><style>
     * { box-sizing: border-box; }
     body {
@@ -456,6 +456,40 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
  body.logged-in .dl-footer-by .brik-wordmark{font-size:16px !important;}
 }
 
+
+/* V6 · navegación por tareas, panel compacto y detalle a demanda */
+.dl-nav-group{margin:4px 0 9px}
+.dl-nav-parent{justify-content:flex-start}
+.dl-nav-chevron{margin-left:auto;transition:transform .2s;font-size:18px;line-height:1}
+.dl-nav-parent[aria-expanded="true"] .dl-nav-chevron{transform:rotate(180deg)}
+.dl-nav-parent.dl-parent-active{background:#382b22;color:#f1e7dc;border-left:3px solid #a5957c}
+.dl-nav-children{margin:4px 0 8px 15px;border-left:1px solid #766350;padding-left:9px}
+.dl-nav-children .dash-nav{font-size:12px;padding:10px 12px;margin:2px 0}
+.dl-collection-module{margin-bottom:16px}
+.dl-collection-tiles{gap:10px!important}
+body.logged-in .dl-collection-trigger{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;width:100%;margin:0!important;padding:15px!important;border-radius:13px!important;text-align:left!important;background:#fff!important;color:#1e1410!important;border:1px solid #ddd4c8!important;cursor:pointer;box-shadow:none!important}
+.dl-collection-trigger small{color:#645c52;font-size:12px;font-weight:700}
+.dl-collection-trigger strong{font-size:29px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.dl-collection-trigger .dl-collection-cue{font-size:11px;color:#456e77;font-weight:700}
+body.logged-in .dl-collection-trigger.dl-collection-bad{border-left:4px solid #bb5a4b!important}
+body.logged-in .dl-collection-trigger.dl-collection-warn{border-left:4px solid #c7a447!important}
+body.logged-in .dl-collection-trigger.dl-collection-good{border-left:4px solid #668a69!important}
+body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!important;outline:2px solid #a5957c;outline-offset:1px}
+.dl-collection-disclosure{margin-top:15px;padding:14px;border:1px solid #d9cbbb;background:#fcfaf7;border-radius:12px}
+.dl-collection-disclosure[hidden]{display:none!important}
+.dl-collection-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.dl-collection-detail-head h3{margin:0;font-size:16px}
+.dl-collection-detail-head button{width:auto!important;margin:0!important;padding:8px 12px!important}
+.dl-collection-disclosure .dash-table{min-width:620px}
+.dl-subfold{border:1px solid #ded6cb;background:#fff;border-radius:12px;margin:10px 0;overflow:hidden}
+.dl-subfold>summary{cursor:pointer;padding:15px 17px;font-size:14px;font-weight:750;color:#1e1410;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.dl-subfold>summary::-webkit-details-marker{display:none}
+.dl-subfold>summary:after{content:'＋';font-size:18px;color:#456e77}
+.dl-subfold[open]>summary:after{content:'−'}
+.dl-subfold-content{padding:12px 15px 17px;border-top:1px solid #eee7df;overflow-x:auto}
+.dl-subfold-content .table-wrap{max-width:100%}
+@media(max-width:650px){.dl-nav-children{margin-left:9px}.dl-nav-children .dash-nav{font-size:13px}.dl-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dl-collection-trigger{padding:12px!important}.dl-collection-trigger strong{font-size:24px}.dl-collection-disclosure{padding:10px}.dl-collection-detail-head h3{font-size:14px}}
+
 </style>
 <style>
 /* DL / BRIK CRM V3 · panel ejecutivo compacto, sin cambiar escrituras ni RLS */
@@ -585,23 +619,28 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       <div id="navShade" class="nav-shade" hidden></div>
       <div class="dash-layout"><nav id="sideNav" class="dash-side" aria-label="Secciones de la plataforma"><h3>DL EXPEDITIONS</h3>
         <button class="dash-nav active" data-page="inicio" type="button">⌂ &nbsp; Panel principal</button>
-        <button class="dash-nav" data-page="agencias" type="button">▤ &nbsp; Agencias</button>
-        <button class="dash-nav" data-page="expediciones" type="button">◉ &nbsp; Expediciones</button>
-        <button class="dash-nav" data-page="prospectos" type="button">♙ &nbsp; Prospectos</button>
-        <button class="dash-nav" data-page="reservas" type="button">▣ &nbsp; Reservas</button>
-        <button class="dash-nav" data-page="clientes" type="button">♧ &nbsp; Clientes</button>
+        <div class="dl-nav-group" id="dlOperationsGroup">
+          <button class="dash-nav dl-nav-parent" id="dlOperationsToggle" type="button" aria-expanded="false" aria-controls="dlOperationsList">▤ &nbsp; Gestión y registros <span class="dl-nav-chevron" aria-hidden="true">⌄</span></button>
+          <div class="dl-nav-children" id="dlOperationsList" hidden>
+            <button class="dash-nav" data-page="agencias" type="button">Agencias</button>
+            <button class="dash-nav" data-page="expediciones" type="button">Expediciones</button>
+            <button class="dash-nav" data-page="prospectos" type="button">Prospectos</button>
+            <button class="dash-nav" data-page="reservas" type="button">Reservas</button>
+            <button class="dash-nav" data-page="clientes" type="button">Clientes · historial</button>
+            <button class="dash-nav" data-page="finanzas" type="button">Pagos y gastos</button>
+            <button class="dash-nav" data-page="calendarios" type="button">Calendario de pagos</button>
+          </div>
+        </div>
         <button class="dash-nav" data-page="cotizador" type="button">▤ &nbsp; Cotizador</button>
-        <button class="dash-nav" data-page="finanzas" type="button">◈ &nbsp; Pagos y gastos</button>
         <button class="dash-nav" data-page="a6" type="button">▥ &nbsp; Mi dinero · A6</button>
-        <button class="dash-nav" data-page="calendarios" type="button">▦ &nbsp; Calendario de pagos</button>
         <button class="dash-nav" data-page="reportes" type="button">▥ &nbsp; Reportes y análisis</button>
-        <div class="nav-note">Prospectos, reservas, finanzas y reportes conectados · valida permisos RLS</div>
+        <div class="nav-note">Panel: decisiones · Gestión: registros · Reportes: análisis.</div>
       </nav><div class="dash-content">
         <div class="dash-head"><div><div class="dash-kicker">DL EXPEDITIONS · CENTRO DE OPERACIONES</div><h1 id="greeting">Panel principal</h1><p id="pageSubtitle">DL Expeditions · Resumen comercial y financiero</p></div><span class="pill">Panel privado · DL Expeditions</span></div>
         <details class="dash-demo" style="padding:11px 14px;margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">Entorno de prueba · información y privacidad</summary><p style="margin:9px 0 0">Conectado a Supabase. Los indicadores dependen de los permisos y registros accesibles. Antes de usar datos personales reales, valida las políticas RLS y el aviso de privacidad.</p></details>
         <section class="page active" data-section="inicio">
 <div class="crm-v3-intro" aria-label="Centro de control de DL Expeditions">
-  <div><span class="crm-eyebrow">DL EXPEDITIONS · CONTROL EJECUTIVO</span><h2>Lo importante, primero.</h2><p>Estado comercial, próximos vencimientos y decisiones pendientes. Los registros actuales son de prueba.</p></div>
+  <div><span class="crm-eyebrow">DL EXPEDITIONS · CONTROL EJECUTIVO</span><h2>Lo importante, primero.</h2><p>Indicadores y prioridades de la operación. Datos de prueba hasta validación.</p></div>
   <div class="crm-quick-actions"><button type="button" data-crm-go="prospectos">Prospectos</button><button type="button" data-crm-go="reservas">Reservas</button><button type="button" data-crm-go="calendarios">Calendario de pagos</button><button type="button" data-crm-go="reportes">Ver reportes</button></div>
 </div>
 <section class="crm-alerts-panel" aria-label="Alertas operativas">
@@ -648,7 +687,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
   <div class="dash-stat"><small>Flujo neto · mixto, no validado</small><strong id="homeNet">—</strong><span>MXN · Cobros menos gastos; no es utilidad</span></div>
   <div class="dash-stat"><small>Saldo por cobrar · pruebas + reales</small><strong id="homeOutstanding">—</strong><span>MXN · Reservas activas menos pagos</span></div>
 </div>
-<div class="dash-panel" style="margin-top:17px"><div class="section-head"><h2>Seguimiento de cobros</h2><span class="pill">Reservas activas · MXN</span></div><div id="homeCollectionSummary" class="dash-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:16px"></div><div id="homeCollectionList" class="table-wrap"><p class="hint">Consultando vencimientos...</p></div></div>
+<div class="dash-panel dl-collection-module" id="dlCollectionModule" style="margin-top:17px"><div class="section-head"><h2>Seguimiento de cobros</h2><span class="pill">Selecciona un estado para ver su detalle</span></div><div id="homeCollectionSummary" class="dash-grid dl-collection-tiles" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:10px"></div><div id="dlCollectionDisclosure" class="dl-collection-disclosure" hidden><div class="dl-collection-detail-head"><h3 id="dlCollectionDetailTitle">Detalle de cobros</h3><button id="dlCloseCollection" type="button" class="outline-btn">Cerrar detalle ×</button></div><div id="homeCollectionList" class="table-wrap"><p class="hint">Selecciona un indicador para ver los registros.</p></div></div></div>
  <div class="dash-panels">
      <div class="dash-panel"><div class="section-head"><h2>Ingresos y gastos por mes</h2><span class="pill">MXN · Registros reales</span></div><div id="homeMonthly" class="monthly-chart"><p class="hint">Cargando información...</p></div></div>
   <div class="dash-panel"><h2>Seguimiento comercial</h2><div id="homeCommercial"><p class="hint">Cargando información...</p></div></div>
@@ -1629,42 +1668,63 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       if(days<=7)return {label:'Próximo a vencer',kind:'soon'};
       return {label:'Al día',kind:'current'};
     }
+    let dlCollectionSelected='';
+    const dlCollectionMeta={overdue:['Vencidos','bad'],soon:['Próximos 7 días','warn'],undated:['Sin fecha','warn'],current:['Al día','good'],paid:['Pagados','good']};
     function renderCollections(records,paidByBooking){
       const summary=document.querySelector('#homeCollectionSummary'),list=document.querySelector('#homeCollectionList');
-      if(!summary||!list)return;
+      const disclosure=document.querySelector('#dlCollectionDisclosure'),title=document.querySelector('#dlCollectionDetailTitle');
+      if(!summary||!list||!disclosure)return;
       summary.replaceChildren();list.replaceChildren();
       const counts={overdue:0,soon:0,undated:0,current:0,paid:0};
-      const outstanding=[];
+      const byStatus={overdue:[],soon:[],undated:[],current:[],paid:[]};
       for(const b of records){
         if(b.status==='cancelled')continue;
         const paid=paidByBooking.get(b.id)||0;
-        const balance=Math.max(0,Math.round((Number(b.travelers)*Number(b.unit_price_mxn)-paid)*100)/100);
+        const balance=Math.max(0,Math.round((Number(b.travelers||0)*Number(b.unit_price_mxn||0)-paid)*100)/100);
         const state=collectionState(b,paid);
-        counts[state.kind]=(counts[state.kind]||0)+1;
-        if(balance>0)outstanding.push({b,balance,state});
+        if(!(state.kind in counts))continue;
+        counts[state.kind]++;
+        byStatus[state.kind].push({b,balance,state});
       }
-      for(const [name,value] of [['Vencidos',counts.overdue],['Próximos 7 días',counts.soon],['Sin fecha',counts.undated],['Al día',counts.current],['Pagados',counts.paid]]){
-        const div=document.createElement('div');div.className='dash-stat';
-        const label=document.createElement('small');label.textContent=name;
-        const number=document.createElement('strong');number.textContent=String(value);
-        div.append(label,number);summary.appendChild(div);
+      for(const [key,[name,tone]] of Object.entries(dlCollectionMeta)){
+        const btn=document.createElement('button');btn.type='button';
+        btn.className='dl-collection-trigger dl-collection-'+tone;
+        btn.setAttribute('aria-expanded',String(dlCollectionSelected===key));
+        btn.setAttribute('aria-controls','dlCollectionDisclosure');
+        btn.setAttribute('aria-label',name+': '+counts[key]+' registros. Ver detalle');
+        btn.innerHTML='<small></small><strong></strong><span class="dl-collection-cue">Ver detalle ↗</span>';
+        btn.querySelector('small').textContent=name;
+        btn.querySelector('strong').textContent=String(counts[key]);
+        btn.addEventListener('click',()=>{
+          dlCollectionSelected=dlCollectionSelected===key?'':key;
+          renderCollections(records,paidByBooking);
+          if(dlCollectionSelected)disclosure.scrollIntoView({block:'nearest',behavior:'smooth'});
+        });
+        summary.appendChild(btn);
       }
-      if(!outstanding.length){const p=document.createElement('p');p.className='hint';p.textContent='No hay saldos pendientes en las reservas consultadas.';list.appendChild(p);return;}
+      if(!dlCollectionSelected){disclosure.hidden=true;return;}
+      disclosure.hidden=false;
+      const chosen=byStatus[dlCollectionSelected]||[];
+      title.textContent=dlCollectionMeta[dlCollectionSelected][0]+' · '+chosen.length+' registro(s)';
+      if(!chosen.length){const p=document.createElement('p');p.className='hint';p.textContent='No hay registros en este estado.';list.appendChild(p);return;}
       const table=document.createElement('table');table.className='dash-table';
       const head=document.createElement('thead'),hr=document.createElement('tr');
       for(const h of ['Cliente','Expedición','Saldo','Próximo pago','Seguimiento']){const th=document.createElement('th');th.textContent=h;hr.appendChild(th);}head.appendChild(hr);table.appendChild(head);
       const body=document.createElement('tbody');
-      const priority={overdue:0,soon:1,undated:2,current:3};
-      outstanding.sort((a,b)=>(priority[a.state.kind]??9)-(priority[b.state.kind]??9)||(a.b.next_payment_due_on||'').localeCompare(b.b.next_payment_due_on||''));
-      for(const {b,balance,state} of outstanding.slice(0,30)){
+      chosen.sort((a,b)=>(a.b.next_payment_due_on||'').localeCompare(b.b.next_payment_due_on||''));
+      for(const {b,balance,state} of chosen.slice(0,100)){
         const tr=document.createElement('tr');
         for(const val of [bookingProspects.get(b.prospect_id)?.alias||b.customer_name||'Cliente sin identificar',bookingExpeditions.get(b.expedition_id)?.name||'Expedición',mxn(balance),b.next_payment_due_on||'Sin definir',state.label])putCell(tr,val);
         body.appendChild(tr);
       }
       table.appendChild(body);list.appendChild(table);
-      if(outstanding.length>30){const note=document.createElement('p');note.className='hint';note.textContent='Se muestran los primeros 30 saldos pendientes.';list.appendChild(note);}
-      if(records.length===500||paidByBooking.size>=5000){const note=document.createElement('p');note.className='hint';note.textContent='Consulta parcial: revisa los límites de Supabase antes de utilizar los totales.';list.appendChild(note);}
+      if(chosen.length>100){const p=document.createElement('p');p.className='hint';p.textContent='Mostrando 100 de '+chosen.length+' registros. Para revisar más, entra en Reservas.';list.appendChild(p);}
+      if(records.length===500||paidByBooking.size>=5000){const p=document.createElement('p');p.className='hint';p.textContent='Consulta posiblemente parcial: verifica los registros antes de tomar decisiones.';list.appendChild(p);}
     }
+    document.getElementById('dlCloseCollection')?.addEventListener('click',()=>{
+      dlCollectionSelected='';document.getElementById('dlCollectionDisclosure').hidden=true;
+      document.querySelectorAll('.dl-collection-trigger').forEach(btn=>btn.setAttribute('aria-expanded','false'));
+    });
     async function loadBookings(){
       bookingForm.hidden=currentRole!=='admin';
       bookingStatus.textContent='Cargando reservas...';
@@ -1955,18 +2015,14 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const travelers=active.reduce((n,b)=>n+Number(b.travelers||0),0);
       const pending=Math.max(0,reserved-collected);
       const metrics=fEl('executiveMetrics');metrics.replaceChildren();
-      const collectionSignal=v5CollectionStatus(collected,reserved);
+      const collectionSignal=collectionSignalState(collected,reserved);
       const pendingSignal=pendingState(pending,reserved);
       const flowSignal=(collected-spent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
       const entries=[
         ['Reservas activas',active.length,'Sin canceladas'],
         ['Viajeros reservados',travelers,'Cupos ocupados'],
-        ['Valor reservado',mxn(reserved),'Ventas comprometidas'],
-        ['Cobrado',mxn(collected),'Pagos de reservas activas',collectionSignal.level,collectionSignal.label],
-        ['Saldo pendiente',mxn(pending),'Por cobrar',pendingSignal.level,pendingSignal.label],
-        ['Gastos registrados',mxn(spent),'No incluye costos futuros'],
-        ['Flujo neto',mxn(collected-spent),'Cobros menos gastos',flowSignal.level,flowSignal.label],
-        ['Cobrado / reservado',reserved>0?(100*collected/reserved).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'—','No es margen de utilidad',collectionSignal.level,collectionSignal.label]
+        ['Cobrado',mxn(collected),'Pagos registrados',collectionSignal.level,collectionSignal.label],
+        ['Saldo pendiente',mxn(pending),'Por cobrar',pendingSignal.level,pendingSignal.label]
       ];
       for(const entry of entries)metrics.appendChild(executiveStat(...entry));
       const collections=fEl('executiveCollections');collections.replaceChildren();
@@ -2028,7 +2084,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         const capacity=Number(e.capacity||0);
         const occupancy=capacity>0?(100*eTravelers/capacity).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'Sin cupo';
         const occSignal=occupancyState(eTravelers,capacity);
-        const collSignal=v5CollectionStatus(eCollected,eReserved);
+        const collSignal=collectionSignalState(eCollected,eReserved);
         const flowSignal=(eCollected-eSpent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
         const nameHtml=`<div class="cell-stack"><span class="cell-title">${escapeHtml(e.name||'Expedición')}</span><div class="cell-chips">${chipHtml(collSignal.label,collSignal.level)} ${chipHtml(occSignal.label,occSignal.level)}</div></div>`;
         const fields=[
@@ -2574,7 +2630,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     const ratioPct=(n,d)=>d>0?(100*Number(n||0)/Number(d||0)):null;
     function chipHtml(label,level='neutral'){return `<span class="status-chip status-${level}">${escapeHtml(label)}</span>`;}
     function stateFromPercent(pct,good,warn,goodLabel,warnLabel,badLabel){if(pct==null||!Number.isFinite(pct))return {level:'neutral',label:'Sin referencia'};if(pct>=good)return {level:'good',label:goodLabel};if(pct>=warn)return {level:'warn',label:warnLabel};return {level:'bad',label:badLabel};}
-    function v5CollectionStatus(collected,reserved){return stateFromPercent(ratioPct(collected,reserved),70,40,'Cobranza sana','Cobranza media','Cobranza baja');}
+    function collectionSignalState(collected,reserved){return stateFromPercent(ratioPct(collected,reserved),70,40,'Cobranza sana','Cobranza media','Cobranza baja');}
     function pendingState(pending,reserved){const pct=ratioPct(pending,reserved);if(pct==null)return {level:'neutral',label:'Sin referencia'};if(pct<=30)return {level:'good',label:'Pendiente bajo'};if(pct<=60)return {level:'warn',label:'Pendiente medio'};return {level:'bad',label:'Pendiente alto'};}
     function occupancyState(travelers,capacity){return stateFromPercent(ratioPct(travelers,capacity),80,50,'Ocupación alta','Ocupación media','Ocupación baja');}
     function conversionState(converted,leads){return stateFromPercent(ratioPct(converted,leads),35,15,'Conversión fuerte','Conversión media','Conversión baja');}
@@ -2599,7 +2655,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const rows=crmFilteredReport();
       const specs=[['Reservas activas','reservas',false],['Viajeros','viajeros',false],['Cobrado (MXN)','cobrado_mxn',true],['Por cobrar (MXN)','saldo_pendiente_mxn',true]];
       const summaryReserved=rows.reduce((n,r)=>n+(Number(r.valor_reservado_mxn)||0),0),summaryCollected=rows.reduce((n,r)=>n+(Number(r.cobrado_mxn)||0),0),summaryPending=rows.reduce((n,r)=>n+(Number(r.saldo_pendiente_mxn)||0),0);
-      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);if(key==='cobrado_mxn'){const sig=v5CollectionStatus(summaryCollected,summaryReserved);applyStatState(card,sig.level,sig.label);}if(key==='saldo_pendiente_mxn'){const sig=pendingState(summaryPending,summaryReserved);applyStatState(card,sig.level,sig.label);}host.append(card)}
+      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);if(key==='cobrado_mxn'){const sig=collectionSignalState(summaryCollected,summaryReserved);applyStatState(card,sig.level,sig.label);}if(key==='saldo_pendiente_mxn'){const sig=pendingState(summaryPending,summaryReserved);applyStatState(card,sig.level,sig.label);}host.append(card)}
       if(note)note.textContent='Consulta completa de '+rows.length+' expedición(es) visibles · Este filtro aplica al resumen, la tabla de resultados por expedición y su exportación. Los otros módulos conservan sus propios filtros.';
       const totalHost=crmById('reportTotals');if(totalHost){
         const keys=['reservas','viajeros','valor_reservado_mxn','cobrado_mxn','gastos_mxn','flujo_neto_mxn','saldo_pendiente_mxn'];
@@ -2632,9 +2688,31 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         charts.forEach(el=>body.appendChild(el));if(comparison)body.appendChild(comparison);
         detail.append(summary,body);executive.appendChild(detail);
       }
-      const homeCandidates=[...home.children].filter(el=>(el.classList.contains('dash-panel')&&el!==executive)||el.classList.contains('dash-panels')||el.classList.contains('dash-grid'));
+      const homeCandidates=[...home.children].filter(el=>(el.classList.contains('dash-panel')&&el!==executive&&!el.classList.contains('dl-collection-module'))||el.classList.contains('dash-panels')||el.classList.contains('dash-grid'));
       for(const el of homeCandidates){const detail=document.createElement('details');detail.className='crm-fold';const summary=document.createElement('summary');summary.textContent=el.classList.contains('dash-grid')?'Indicadores generales adicionales':el.classList.contains('dash-panels')?'Evolución mensual y seguimiento comercial':'Seguimiento de cobros y detalle de pagos';const body=document.createElement('div');body.className='crm-fold-body';body.append(el);detail.append(summary,body);home.insertBefore(detail,crmById('homeDataNote'));}
     }
+    // Dentro del módulo de ventas, mostrar únicamente el detalle solicitado.
+    function dlNestSalesDetails(){
+      const rows=document.getElementById('channelRows');if(!rows)return;
+      const main=rows.closest('.crm-fold-body');if(!main||main.dataset.dlNested==='1')return;
+      main.dataset.dlNested='1';
+      const make=(label,ids,others=[])=>{
+        const d=document.createElement('details');d.className='dl-subfold';
+        const sm=document.createElement('summary');sm.textContent=label;d.append(sm);
+        const content=document.createElement('div');content.className='dl-subfold-content';
+        for(const id of ids){const node=document.getElementById(id);if(node)content.append(node);}
+        for(const selector of others){const node=main.querySelector(selector);if(node)content.append(node);}
+        d.append(content);main.append(d);
+      };
+      const h3=[...main.querySelectorAll('h3')].find(h=>/Detalle de agencias/i.test(h.textContent));
+      if(h3)h3.remove();
+      make('Ventas por canal · directo y agencias',['channelTotals','channelMobileCards'],['.channel-desktop-wrap']);
+      make('Detalle de agencias',['agencyMobileCards'],['.channel-desktop-wrap']);
+      make('Comisiones de agencias',['agencyCommissionPanel']);
+      const info=[...main.children].filter(e=>e.tagName==='P'&&e.classList.contains('hint'));
+      if(info.length){const d=document.createElement('details');d.className='dl-subfold';const sm=document.createElement('summary');sm.textContent='Notas de cálculo';d.append(sm);const c=document.createElement('div');c.className='dl-subfold-content';info.forEach(el=>c.append(el));d.append(c);main.append(d);}
+    }
+    dlNestSalesDetails();
     function crmAlertCard(host,tone,title,note){const el=document.createElement('div');el.className='crm-alert crm-'+tone;const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=note;el.append(strong,small);host.append(el)}
     async function crmLoadAlerts(){
       if(!currentRole||crmLoadingAlerts)return;
@@ -2756,7 +2834,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         }
         for(const r of records){
           const tr=document.createElement('tr');
-          const collectionSignal=v5CollectionStatus(r.cobrado_mxn,r.valor_reservado_mxn);
+          const collectionSignal=collectionSignalState(r.cobrado_mxn,r.valor_reservado_mxn);
           const pendingSignal=pendingState(r.saldo_pendiente_mxn,r.valor_reservado_mxn);
           const flowSignal=Number(r.flujo_neto_mxn||0)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
           const nameCell={html:`<div class="cell-stack"><span class="cell-title">${escapeHtml(r.expedicion||'Sin nombre')}</span><div class="cell-chips">${chipHtml(collectionSignal.label,collectionSignal.level)} ${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`};
@@ -3165,7 +3243,10 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
           const point=contribution>0?Math.ceil(fixedTotal/contribution):null;
           const note=document.createElement('p');note.className='hint';
           note.textContent=pending.length?'No podemos confirmar cuántos viajeros cubren todos los costos hasta aclarar los gastos pendientes.':(point===null?'Punto de equilibrio: no calculable con el precio y costos actuales.':'Punto de equilibrio técnico (sin comisiones ni impuestos): '+point+' viajeros.'+(capacity>0&&point>capacity?' Supera la capacidad.':''));
-          card.appendChild(note);root.appendChild(card);
+          card.appendChild(note);
+          const details=document.createElement('details');details.className='dl-subfold';
+          const summary=document.createElement('summary');summary.textContent=e.name+' · '+travelers+' viajero(s)';
+          details.append(summary,card);root.appendChild(details);
         }
         if(!root.children.length){const p=document.createElement('p');p.className='empty-state';p.textContent='No hay expediciones para el filtro seleccionado.';root.appendChild(p);}
         status.textContent='Proyecciones actualizadas · '+expeditions.length+' expedición(es) disponibles. Cobros basados en pagos registrados; escenarios calculados con precio público de referencia. No incluyen necesariamente comisiones, impuestos ni costos pendientes.';
@@ -3561,8 +3642,16 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     shade.addEventListener('click',closeMenu);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
     const pageTitles={inicio:['Panel principal','DL Expeditions · Resumen comercial y financiero'],agencias:['Agencias','Directorio de aliados comerciales'],expediciones:['Expediciones','Catálogo y configuración de viajes'],prospectos:['Prospectos','Seguimiento de oportunidades'],reservas:['Reservas','Control de expediciones'],finanzas:['Pagos y gastos','Cobros recibidos y gastos registrados'],a6:['Mi dinero · A6','Flujo de caja proyectado · simulador independiente'],calendarios:['Calendario de pagos','Vencimientos de viajeros y proveedores'],clientes:['Clientes','Historial de viajeros'],cotizador:['Cotizador','Cálculo de precios y márgenes'],reportes:['Reportes y análisis','Inteligencia comercial']};
+    const operationsToggle=document.getElementById('dlOperationsToggle');
+    const operationsList=document.getElementById('dlOperationsList');
+    function dlSetOperationsOpen(open){operationsList.hidden=!open;operationsToggle.setAttribute('aria-expanded',String(open));}
+    operationsToggle.addEventListener('click',()=>dlSetOperationsOpen(operationsList.hidden));
+    sideNav.querySelectorAll('#dlOperationsList [data-page]').forEach(btn=>btn.addEventListener('click',()=>dlSetOperationsOpen(true)));
     sideNav.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
       const page=btn.dataset.page;
+      const nested=!!btn.closest('#dlOperationsList');
+      if(nested)dlSetOperationsOpen(true);
+      operationsToggle.classList.toggle('dl-parent-active',nested);
       sideNav.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b===btn);if(b===btn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
       document.querySelectorAll('[data-section]').forEach(sec=>sec.classList.toggle('active',sec.dataset.section===page));
       document.querySelector('#greeting').textContent=pageTitles[page][0];
