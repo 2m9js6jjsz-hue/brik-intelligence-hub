@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <title>DL Expeditions | Centro de operaciones V5 · by BRIK</title>
+  <title>DL Expeditions | Centro de operaciones · by BRIK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap" rel="stylesheet"><style>
     * { box-sizing: border-box; }
     body {
@@ -159,27 +159,6 @@
     @media print{body.logged-in .dash-top,body.logged-in .dash-side,body.logged-in .dash-demo,body.logged-in .dash-head,body.logged-in .dash-foot,body.logged-in .quote-form,body.logged-in .hint,body.logged-in .nav-shade{display:none!important}body.logged-in .dash-layout{display:block}body.logged-in .dash-content{padding:0}.page{display:none!important}.page[data-section="cotizador"]{display:block!important}.quote-result{display:grid;grid-template-columns:1fr 1fr}.dash-panel{box-shadow:none;border:0}.quote-result .dash-stat{break-inside:avoid}}
 
 .monthly-chart{overflow-x:auto}.monthly-legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 16px;font-size:12px;color:#64747a}.monthly-key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}.monthly-grid{display:grid;grid-template-columns:repeat(12,minmax(33px,1fr));gap:7px;min-width:470px;align-items:end}.monthly-month{text-align:center;font-size:10px;color:#68767d}.monthly-pair{height:165px;display:flex;align-items:end;justify-content:center;gap:3px;border-bottom:1px solid #d8dfdf}.monthly-pair span{display:block;width:37%;min-height:0;border-radius:4px 4px 0 0}.monthly-total{font-size:10px;text-align:center;color:#68767d;margin-top:8px}.dash-stat strong{overflow-wrap:anywhere}
-
-
-
-    /* V5 · semáforos visuales y estados ejecutivos */
-    .status-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.2px;line-height:1.1;white-space:nowrap;border:1px solid transparent}
-    .status-chip::before{content:'';width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
-    .status-good{background:#eef7ef;color:#255a34;border-color:#cfe6d3}.status-good::before{background:#43a35b}
-    .status-warn{background:#fff7e6;color:#8a5b00;border-color:#f0ddb0}.status-warn::before{background:#e5b638}
-    .status-bad{background:#fff0ee;color:#9a3d35;border-color:#efc8c2}.status-bad::before{background:#de6558}
-    .status-neutral{background:#f2f5f6;color:#53666d;border-color:#d9e1e3}.status-neutral::before{background:#8ca0a8}
-    .dash-stat.stat-good,.crm-highlight.stat-good{border-color:#cfe6d3;background:linear-gradient(180deg,#ffffff 0%,#f7fbf7 100%)}
-    .dash-stat.stat-warn,.crm-highlight.stat-warn{border-color:#f0ddb0;background:linear-gradient(180deg,#ffffff 0%,#fffaf0 100%)}
-    .dash-stat.stat-bad,.crm-highlight.stat-bad{border-color:#efc8c2;background:linear-gradient(180deg,#ffffff 0%,#fff7f6 100%)}
-    .status-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
-    .cell-stack{display:flex;flex-direction:column;gap:7px;align-items:flex-start;text-align:left}
-    .cell-title{font-weight:800;color:#17252c}
-    .cell-chips{display:flex;gap:6px;flex-wrap:wrap}
-    .cell-subtle{font-size:11px;color:#67757b}
-    .dash-table td .status-chip{vertical-align:middle}
-    .summary-signal{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .summary-signal small{font-size:11px;color:#68767d}
 
     #clientQuotePrint{display:none}
     @media print{
@@ -1253,7 +1232,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     const channelNames={whatsapp:'WhatsApp',instagram:'Instagram',directo:'Directo',direct:'Directo',agencia:'Agencia',agency:'Agencia',otro:'Otro'};
     const isAgencyChannel=channel=>channel==='agency'||channel==='agencia';
     let expeditionsById=new Map();
-    function putCell(row,value){const cell=document.createElement('td');if(value && typeof value==='object'){if(value.html!=null)cell.innerHTML=String(value.html);else if(value.nodeType)cell.appendChild(value);else cell.textContent=value.text!=null?String(value.text):(value==null?'—':String(value));}else cell.textContent=value==null?'—':String(value);row.appendChild(cell);}
+    function putCell(row,value){const cell=document.createElement('td');cell.textContent=value==null?'—':String(value);row.appendChild(cell);}
     function dlFillExpeditionFilter(id,options){
       const select=document.getElementById(id);if(!select)return;
       const prev=select.value;select.replaceChildren(new Option('Todas las expediciones',''));
@@ -1888,12 +1867,12 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const agencyId=(fromProspect&&p.agency_id)||b.agency_id||null;
       return {isAgency:!!(fromProspect||fromBooking||agencyId),agencyId,conflict:!!(fromProspect&&!fromBooking)};
     }
-    function executiveStat(label,value,detail,level,note){
+    function executiveStat(label,value,detail){
       const card=document.createElement('div');card.className='dash-stat';
       const small=document.createElement('small');small.textContent=label;
       const strong=document.createElement('strong');strong.textContent=value;
       const span=document.createElement('span');span.textContent=detail||'';
-      card.append(small,strong,span);if(level)applyStatState(card,level,note||'');return card;
+      card.append(small,strong,span);return card;
     }
     function executiveBar(target,label,amount,total,color,detail){
       const line=document.createElement('div');line.className='executive-line';
@@ -1920,19 +1899,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const travelers=active.reduce((n,b)=>n+Number(b.travelers||0),0);
       const pending=Math.max(0,reserved-collected);
       const metrics=fEl('executiveMetrics');metrics.replaceChildren();
-      const collectionSignal=collectionState(collected,reserved);
-      const pendingSignal=pendingState(pending,reserved);
-      const flowSignal=(collected-spent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
-      const entries=[
-        ['Reservas activas',active.length,'Sin canceladas'],
-        ['Viajeros reservados',travelers,'Cupos ocupados'],
-        ['Valor reservado',mxn(reserved),'Ventas comprometidas'],
-        ['Cobrado',mxn(collected),'Pagos de reservas activas',collectionSignal.level,collectionSignal.label],
-        ['Saldo pendiente',mxn(pending),'Por cobrar',pendingSignal.level,pendingSignal.label],
-        ['Gastos registrados',mxn(spent),'No incluye costos futuros'],
-        ['Flujo neto',mxn(collected-spent),'Cobros menos gastos',flowSignal.level,flowSignal.label],
-        ['Cobrado / reservado',reserved>0?(100*collected/reserved).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'—','No es margen de utilidad',collectionSignal.level,collectionSignal.label]
-      ];
+      const entries=[['Reservas activas',active.length,'Sin canceladas'],['Viajeros reservados',travelers,'Cupos ocupados'],['Valor reservado',mxn(reserved),'Ventas comprometidas'],['Cobrado',mxn(collected),'Pagos de reservas activas'],['Saldo pendiente',mxn(pending),'Por cobrar'],['Gastos registrados',mxn(spent),'No incluye costos futuros'],['Flujo neto',mxn(collected-spent),'Cobros menos gastos'],['Cobrado / reservado',reserved>0?(100*collected/reserved).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'—','No es margen de utilidad']];
       for(const entry of entries)metrics.appendChild(executiveStat(...entry));
       const collections=fEl('executiveCollections');collections.replaceChildren();
       executiveBar(collections,'Cobrado',collected,reserved,'#ef915d',mxn(collected));
@@ -1992,30 +1959,21 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         const ePending=Math.max(0,eReserved-eCollected);
         const capacity=Number(e.capacity||0);
         const occupancy=capacity>0?(100*eTravelers/capacity).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'Sin cupo';
-        const occSignal=occupancyState(eTravelers,capacity);
-        const collSignal=collectionState(eCollected,eReserved);
-        const flowSignal=(eCollected-eSpent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
-        const nameHtml=`<div class="cell-stack"><span class="cell-title">${escapeHtml(e.name||'Expedición')}</span><div class="cell-chips">${chipHtml(collSignal.label,collSignal.level)} ${chipHtml(occSignal.label,occSignal.level)}</div></div>`;
         const fields=[
-          {html:nameHtml},String(eTravelers),{html:`<div class="cell-stack"><span>${escapeHtml(occupancy)}</span><div class="cell-chips">${chipHtml(occSignal.label,occSignal.level)}</div></div>`},mxn(eReserved),
-          {html:`<div class="cell-stack"><span>${escapeHtml(mxn(eCollected))}</span><div class="cell-chips">${chipHtml(collSignal.label,collSignal.level)}</div></div>`},mxn(ePending),mxn(eSpent),{html:`<div class="cell-stack"><span>${escapeHtml(mxn(eCollected-eSpent))}</span><div class="cell-chips">${chipHtml(flowSignal.label,flowSignal.level)}</div></div>`}
+          e.name||'Expedición',String(eTravelers),occupancy,mxn(eReserved),
+          mxn(eCollected),mxn(ePending),mxn(eSpent),mxn(eCollected-eSpent)
         ];
         const tr=document.createElement('tr');
         for(const field of fields)putCell(tr,field);
         comparisonRows.appendChild(tr);
         const card=document.createElement('div');
         card.className='finance-mobile-card';
-        const heading=document.createElement('h3');heading.innerHTML=nameHtml;card.appendChild(heading);
+        const heading=document.createElement('h3');heading.textContent=fields[0];card.appendChild(heading);
         const dl=document.createElement('dl');
         const labels=['Viajeros','Ocupación','Valor reservado','Cobrado','Por cobrar','Gastos registrados','Flujo neto (no utilidad)'];
         for(let i=0;i<labels.length;i++){
           const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
-          dt.textContent=labels[i];
-          if(i===1)dd.innerHTML=`<div class="cell-stack"><span>${escapeHtml(occupancy)}</span><div class="cell-chips">${chipHtml(occSignal.label,occSignal.level)}</div></div>`;
-          else if(i===3)dd.innerHTML=`<div class="cell-stack"><span>${escapeHtml(mxn(eCollected))}</span><div class="cell-chips">${chipHtml(collSignal.label,collSignal.level)}</div></div>`;
-          else if(i===6)dd.innerHTML=`<div class="cell-stack"><span>${escapeHtml(mxn(eCollected-eSpent))}</span><div class="cell-chips">${chipHtml(flowSignal.label,flowSignal.level)}</div></div>`;
-          else dd.textContent=[String(eTravelers),occupancy,mxn(eReserved),mxn(eCollected),mxn(ePending),mxn(eSpent),mxn(eCollected-eSpent)][i];
-          group.append(dt,dd);dl.appendChild(group);
+          dt.textContent=labels[i];dd.textContent=fields[i+1];group.append(dt,dd);dl.appendChild(group);
         }
         card.appendChild(dl);comparisonCards.appendChild(card);
       }
@@ -2534,19 +2492,6 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     let crmReportRecords=[],crmReportReady=false,crmLoadingAlerts=false;
     const crmById=id=>document.getElementById(id);
     const crmPct=(n,d)=>d>0?(100*n/d).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'—';
-
-    const escapeHtml=str=>String(str??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const ratioPct=(n,d)=>d>0?(100*Number(n||0)/Number(d||0)):null;
-    function chipHtml(label,level='neutral'){return `<span class="status-chip status-${level}">${escapeHtml(label)}</span>`;}
-    function stateFromPercent(pct,good,warn,goodLabel,warnLabel,badLabel){if(pct==null||!Number.isFinite(pct))return {level:'neutral',label:'Sin referencia'};if(pct>=good)return {level:'good',label:goodLabel};if(pct>=warn)return {level:'warn',label:warnLabel};return {level:'bad',label:badLabel};}
-    function collectionState(collected,reserved){return stateFromPercent(ratioPct(collected,reserved),70,40,'Cobranza sana','Cobranza media','Cobranza baja');}
-    function pendingState(pending,reserved){const pct=ratioPct(pending,reserved);if(pct==null)return {level:'neutral',label:'Sin referencia'};if(pct<=30)return {level:'good',label:'Pendiente bajo'};if(pct<=60)return {level:'warn',label:'Pendiente medio'};return {level:'bad',label:'Pendiente alto'};}
-    function occupancyState(travelers,capacity){return stateFromPercent(ratioPct(travelers,capacity),80,50,'Ocupación alta','Ocupación media','Ocupación baja');}
-    function conversionState(converted,leads){return stateFromPercent(ratioPct(converted,leads),35,15,'Conversión fuerte','Conversión media','Conversión baja');}
-    function marginState(marginPct){if(marginPct==null||!Number.isFinite(marginPct))return {level:'neutral',label:'Sin margen'};if(marginPct>=25)return {level:'good',label:'Margen sano'};if(marginPct>=10)return {level:'warn',label:'Margen medio'};return {level:'bad',label:'Margen bajo'};}
-    function signalStateForAlerts(expired,soon,unscheduled,days,occupancyPct,unresolved){if(expired>0||unresolved>0)return {level:'bad',label:'Atención urgente'};if(soon>0||unscheduled>0||(days!==null&&days>=0&&days<=60&&(occupancyPct===null||occupancyPct<50)))return {level:'warn',label:'Dar seguimiento'};return {level:'good',label:'En orden'};}
-    function applyStatState(card,level,note){if(card&&level)card.classList.add('stat-'+level);if(card&&note){const span=card.querySelector('span');if(span){const wrap=document.createElement('div');wrap.className='status-note';wrap.innerHTML=chipHtml(note,level);span.replaceWith(wrap);}}}
-
     function crmReportExpOptions(){
       const select=crmById('crmReportExpedition');if(!select)return;
       const current=select.value;
@@ -2563,8 +2508,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       if(!crmReportReady){host.innerHTML='<div class="crm-alert crm-amber"><strong>Validación pendiente</strong><small>No se mostrarán indicadores como completos hasta confirmar la consulta de Supabase.</small></div>';if(note)note.textContent='Consulta incompleta, en curso o sin autorización. No exportes cifras parciales.';v4DrawReports();return;}
       const rows=crmFilteredReport();
       const specs=[['Reservas activas','reservas',false],['Viajeros','viajeros',false],['Cobrado (MXN)','cobrado_mxn',true],['Por cobrar (MXN)','saldo_pendiente_mxn',true]];
-      const summaryReserved=rows.reduce((n,r)=>n+(Number(r.valor_reservado_mxn)||0),0),summaryCollected=rows.reduce((n,r)=>n+(Number(r.cobrado_mxn)||0),0),summaryPending=rows.reduce((n,r)=>n+(Number(r.saldo_pendiente_mxn)||0),0);
-      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);if(key==='cobrado_mxn'){const sig=collectionState(summaryCollected,summaryReserved);applyStatState(card,sig.level,sig.label);}if(key==='saldo_pendiente_mxn'){const sig=pendingState(summaryPending,summaryReserved);applyStatState(card,sig.level,sig.label);}host.append(card)}
+      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);host.append(card)}
       if(note)note.textContent='Consulta completa de '+rows.length+' expedición(es) visibles · Este filtro aplica al resumen, la tabla de resultados por expedición y su exportación. Los otros módulos conservan sus propios filtros.';
       const totalHost=crmById('reportTotals');if(totalHost){
         const keys=['reservas','viajeros','valor_reservado_mxn','cobrado_mxn','gastos_mxn','flujo_neto_mxn','saldo_pendiente_mxn'];
@@ -2721,11 +2665,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         }
         for(const r of records){
           const tr=document.createElement('tr');
-          const collectionSignal=collectionState(r.cobrado_mxn,r.valor_reservado_mxn);
-          const pendingSignal=pendingState(r.saldo_pendiente_mxn,r.valor_reservado_mxn);
-          const flowSignal=Number(r.flujo_neto_mxn||0)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
-          const nameCell={html:`<div class="cell-stack"><span class="cell-title">${escapeHtml(r.expedicion||'Sin nombre')}</span><div class="cell-chips">${chipHtml(collectionSignal.label,collectionSignal.level)} ${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`};
-          for(const value of [nameCell,r.reservas??0,r.viajeros??0,mxn(r.valor_reservado_mxn),{html:`<div class="cell-stack"><span>${escapeHtml(mxn(r.cobrado_mxn))}</span><div class="cell-chips">${chipHtml(collectionSignal.label,collectionSignal.level)}</div></div>`},mxn(r.gastos_mxn),{html:`<div class="cell-stack"><span>${escapeHtml(mxn(r.flujo_neto_mxn))}</span><div class="cell-chips">${chipHtml(flowSignal.label,flowSignal.level)}</div></div>`},{html:`<div class="cell-stack"><span>${escapeHtml(mxn(r.saldo_pendiente_mxn))}</span><div class="cell-chips">${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`}])putCell(tr,value);
+          for(const value of [r.expedicion||'Sin nombre',r.reservas??0,r.viajeros??0,mxn(r.valor_reservado_mxn),mxn(r.cobrado_mxn),mxn(r.gastos_mxn),mxn(r.flujo_neto_mxn),mxn(r.saldo_pendiente_mxn)])putCell(tr,value);
           tbody.appendChild(tr);
         }
         if(!records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='No hay expediciones visibles para este usuario.';tr.appendChild(td);tbody.appendChild(tr);}
@@ -2776,11 +2716,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         addStat('Ocupación total',incomplete||!capacityKnown?'—':pct(totalTravelers,totalCapacity),'Capacidad de expediciones visibles');
         for(const r of rows){
           const tr=document.createElement('tr');
-          const conversionSignal=conversionState(r.matched,r.leads);
-          const occupancySignal=occupancyState(r.travelers,r.capacity);
-          const convValue=incomplete?'—':pct(r.matched,r.leads);
-          const occValue=incomplete?'—':r.capacity===null?'—':pct(r.travelers,r.capacity);
-          for(const v of [r.name,incomplete?'—':r.leads,incomplete?'—':r.matched,{html:`<div class="cell-stack"><span>${escapeHtml(convValue)}</span><div class="cell-chips">${chipHtml(conversionSignal.label,incomplete?'neutral':conversionSignal.level)}</div></div>`},incomplete?'—':r.travelers,r.capacity??'Sin definir',{html:`<div class="cell-stack"><span>${escapeHtml(occValue)}</span><div class="cell-chips">${chipHtml(occupancySignal.label,incomplete?'neutral':occupancySignal.level)}</div></div>`}])putCell(tr,v);
+          for(const v of [r.name,incomplete?'—':r.leads,incomplete?'—':r.matched,incomplete?'—':pct(r.matched,r.leads),incomplete?'—':r.travelers,r.capacity??'Sin definir',incomplete?'—':r.capacity===null?'—':pct(r.travelers,r.capacity)])putCell(tr,v);
           tbody.appendChild(tr);
         }
         if(!rows.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=7;td.textContent='No hay expediciones visibles.';tr.appendChild(td);tbody.appendChild(tr);}
@@ -3030,17 +2966,8 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         addStat('Saldo por cobrar',mxn(sum('saldo_pendiente_mxn')),'Estimación sobre reservas activas');
         for(const r of records){
           const value=num(r,'valor_reservado_mxn'),expenses=num(r,'gastos_mxn');
-          const marginPct=value>0?((value-expenses)/value*100):null;
-          const marginSignal=marginState(marginPct);
-          const pendingSignal=pendingState(r.saldo_pendiente_mxn,r.valor_reservado_mxn);
           const tr=document.createElement('tr');
-          for(const v of [
-            {html:`<div class="cell-stack"><span class="cell-title">${escapeHtml(r.expedicion||'Sin nombre')}</span><div class="cell-chips">${chipHtml(marginSignal.label,marginSignal.level)} ${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`},
-            mxn(value),mxn(r.cobrado_mxn),mxn(expenses),mxn(value-expenses),
-            {html:`<div class="cell-stack"><span>${escapeHtml(pct(value-expenses,value))}</span><div class="cell-chips">${chipHtml(marginSignal.label,marginSignal.level)}</div></div>`},
-            mxn(r.flujo_neto_mxn),
-            {html:`<div class="cell-stack"><span>${escapeHtml(mxn(r.saldo_pendiente_mxn))}</span><div class="cell-chips">${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`}
-          ])putCell(tr,v);
+          for(const v of [r.expedicion||'Sin nombre',mxn(value),mxn(r.cobrado_mxn),mxn(expenses),mxn(value-expenses),pct(value-expenses,value),mxn(r.flujo_neto_mxn),mxn(r.saldo_pendiente_mxn)])putCell(tr,v);
           tbody.appendChild(tr);
         }
         if(!records.length)empty('No hay expediciones visibles para este usuario.');
@@ -3247,16 +3174,8 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
           if(unresolved.length)notes.push(unresolved.length+' costo(s) por confirmar: '+unresolved.map(c=>c.description||c.category||'Sin descripción').join(', '));
           if(!capacity||!e.departure_date)notes.push('Completar capacidad o fecha de salida');
           if(!notes.length)notes.push('Sin alertas según los datos consultados');
-          const signal=signalStateForAlerts(expiredHere,soonHere,unplannedHere,days,occupancy===null?null:occupancy*100,unresolved.length);
-          const occSignal=occupancyState(travelers,capacity);
           const tr=document.createElement('tr');
-          for(const v of [
-            {html:`<div class="cell-stack"><span class="cell-title">${escapeHtml(e.name||'Sin nombre')}</span><div class="cell-chips">${chipHtml(signal.label,signal.level)}</div></div>`},
-            e.departure_date||'Sin definir',
-            {html:`<div class="cell-stack"><span>${escapeHtml(occupancy===null?'Sin definir':(occupancy*100).toLocaleString('es-MX',{maximumFractionDigits:1})+' %')}</span><div class="cell-chips">${chipHtml(occSignal.label,occSignal.level)}</div></div>`},
-            fmt(balance),
-            {html:`<div class="cell-stack"><div class="cell-chips">${chipHtml(signal.label,signal.level)}</div><span class="cell-subtle">${escapeHtml(notes.join(' · '))}</span></div>`}
-          ])putCell(tr,v);
+          for(const v of [e.name||'Sin nombre',e.departure_date||'Sin definir',occupancy===null?'Sin definir':(occupancy*100).toLocaleString('es-MX',{maximumFractionDigits:1})+' %',fmt(balance),notes.join(' · ')])putCell(tr,v);
           tbody.append(tr);
         }
         stat('Cuotas vencidas',String(overdue),'Solo cuotas programadas con saldo y fecha vencida');
