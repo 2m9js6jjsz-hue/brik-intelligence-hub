@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <title>DL Expeditions | Centro de operaciones V5 · by BRIK</title>
+  <title>DL Expeditions | Acceso diagnosticado · by BRIK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap" rel="stylesheet"><style>
     * { box-sizing: border-box; }
     body {
@@ -535,6 +535,16 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
 .crm-v4-raw-meta{font-size:11px;color:#746960;margin:8px 0}
 .crm-v4-hidden{display:none!important}
 @media(max-width:790px){.crm-v4-grid{grid-template-columns:1fr}.crm-v4-card{padding:13px}.crm-v4-visual{padding:13px}.crm-v4-donut{width:110px;height:110px}.crm-v4-donut::before{inset:20px}.crm-v4-head h3{font-size:20px}}
+
+    body:not(.logged-in) #message:not(:empty){
+      display:block; margin:16px 0 8px; padding:13px 15px; color:#f8eadd;
+      background:#4c3027; border:1px solid #b78868; border-radius:10px;
+      line-height:1.5; font-weight:600; font-size:13px;
+    }
+    body:not(.logged-in) #message:empty{display:none}
+    body.logged-in #message{display:none}
+    body:not(.logged-in) #loginButton:disabled{opacity:.7;cursor:wait}
+
 </style>
 </head>
 <body>
@@ -558,6 +568,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       <button id="forgotButton" type="button" class="secondary">Olvidé mi contraseña / Crear contraseña</button>
     </form>
 
+    <p id="message" role="status" aria-live="polite"></p>
     <div class="dl-login-credit" aria-label="Tecnología de BRIK"><span>PLATAFORMA DESARROLLADA POR</span><b class="brik-wordmark brik-color"><span class="brik-br">BR</span><span class="brik-ik">IK</span></b></div>
     <form id="recovery" style="display:none">
       <h2>Establecer contraseña</h2>
@@ -1087,12 +1098,35 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       </div></div>
     </section>
 
-    <p id="message" role="status"></p>
   </main>
 
+
+  <script>
+    // Diagnostic is intentionally independent of Supabase's ESM import.
+    window.__dlModuleReady=false;
+    window.__dlLoginSettled=true;
+    document.addEventListener('DOMContentLoaded',()=>{
+      const f=document.getElementById('login'),msg=document.getElementById('message');
+      f?.addEventListener('submit',ev=>{
+        ev.preventDefault();
+        if(msg)msg.textContent='Verificando acceso...';
+        window.setTimeout(()=>{
+          if(!window.__dlModuleReady && msg){
+            msg.textContent='No se cargó el módulo de acceso. Comprueba la conexión y recarga la página; si persiste, revisa el despliegue o el bloqueo del módulo externo.';
+          }
+        },2500);
+        window.setTimeout(()=>{
+          if(window.__dlModuleReady && !window.__dlLoginSettled && msg && msg.textContent==='Verificando acceso...'){
+            msg.textContent='La verificación tarda más de lo esperado. Comprueba la conexión con Supabase e intenta nuevamente.';
+          }
+        },15000);
+      },true);
+    });
+  </script>
   <script type="module">
     import { createClient } from
       'https://esm.sh/@supabase/supabase-js@2';
+    window.__dlModuleReady=true;
 
     // Clave publica de Supabase; nunca colocar claves secretas aqui.
     const SUPABASE_URL = 'https://cdpuaxampsgxgwongbzp.supabase.co';
@@ -1118,13 +1152,13 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     async function refresh() {
       if (recovering) return;
       const { data: { user }, error } = await supabase.auth.getUser();
-      if (error || !user) { currentRole=null; show('login'); return; }
+      if (error || !user) { currentRole=null; show('login'); message.textContent='No se pudo validar la sesión: '+(error?.message || 'No se recibió un usuario autenticado.'); return; }
       const result = await supabase.from('brik_profiles')
         .select('role').eq('user_id', user.id).maybeSingle();
       if (result.error || !result.data || !['admin','viewer'].includes(result.data.role)) {
         currentRole=null;
         show('login');
-        message.textContent = 'Sesión iniciada, pero tu usuario no tiene un perfil autorizado. Revisa los permisos en Supabase.';
+        message.textContent = 'Sesión iniciada, pero tu perfil no está autorizado: '+(result.error?.message || 'Falta un rol admin/viewer en brik_profiles.');
       } else {
         currentRole=result.data.role;
         document.querySelector('#userLabel').textContent = result.data.role === 'admin' ? 'DL Expeditions · Administración' : 'DL Expeditions · Consulta';
@@ -1150,16 +1184,17 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     form.addEventListener('submit', async event => {
       event.preventDefault();
       loginButton.disabled = true;
+      window.__dlLoginSettled=false;
       message.textContent = 'Verificando acceso...';
       try {
         const { error } = await supabase.auth.signInWithPassword({
           email: document.querySelector('#email').value.trim(),
           password: document.querySelector('#password').value
         });
-        if (error) message.textContent = 'No fue posible iniciar sesión. Revisa el correo y la contraseña.';
+        if (error) message.textContent = 'No fue posible iniciar sesión: ' + (error.message || 'Revisa las credenciales y la conexión.');
         else await refresh();
-      } catch (e) { message.textContent = 'No se pudo conectar. Intenta nuevamente.'; }
-      finally { loginButton.disabled = false; }
+      } catch (e) { message.textContent = 'Error de conexión: ' + (e?.message || 'No se pudo conectar.'); }
+      finally { window.__dlLoginSettled=true; loginButton.disabled = false; }
     });
 
     document.querySelector('#forgotButton').addEventListener('click', async () => {
@@ -1920,7 +1955,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const travelers=active.reduce((n,b)=>n+Number(b.travelers||0),0);
       const pending=Math.max(0,reserved-collected);
       const metrics=fEl('executiveMetrics');metrics.replaceChildren();
-      const collectionSignal=collectionState(collected,reserved);
+      const collectionSignal=v5CollectionStatus(collected,reserved);
       const pendingSignal=pendingState(pending,reserved);
       const flowSignal=(collected-spent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
       const entries=[
@@ -1993,7 +2028,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         const capacity=Number(e.capacity||0);
         const occupancy=capacity>0?(100*eTravelers/capacity).toLocaleString('es-MX',{maximumFractionDigits:1})+' %':'Sin cupo';
         const occSignal=occupancyState(eTravelers,capacity);
-        const collSignal=collectionState(eCollected,eReserved);
+        const collSignal=v5CollectionStatus(eCollected,eReserved);
         const flowSignal=(eCollected-eSpent)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
         const nameHtml=`<div class="cell-stack"><span class="cell-title">${escapeHtml(e.name||'Expedición')}</span><div class="cell-chips">${chipHtml(collSignal.label,collSignal.level)} ${chipHtml(occSignal.label,occSignal.level)}</div></div>`;
         const fields=[
@@ -2539,7 +2574,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
     const ratioPct=(n,d)=>d>0?(100*Number(n||0)/Number(d||0)):null;
     function chipHtml(label,level='neutral'){return `<span class="status-chip status-${level}">${escapeHtml(label)}</span>`;}
     function stateFromPercent(pct,good,warn,goodLabel,warnLabel,badLabel){if(pct==null||!Number.isFinite(pct))return {level:'neutral',label:'Sin referencia'};if(pct>=good)return {level:'good',label:goodLabel};if(pct>=warn)return {level:'warn',label:warnLabel};return {level:'bad',label:badLabel};}
-    function collectionState(collected,reserved){return stateFromPercent(ratioPct(collected,reserved),70,40,'Cobranza sana','Cobranza media','Cobranza baja');}
+    function v5CollectionStatus(collected,reserved){return stateFromPercent(ratioPct(collected,reserved),70,40,'Cobranza sana','Cobranza media','Cobranza baja');}
     function pendingState(pending,reserved){const pct=ratioPct(pending,reserved);if(pct==null)return {level:'neutral',label:'Sin referencia'};if(pct<=30)return {level:'good',label:'Pendiente bajo'};if(pct<=60)return {level:'warn',label:'Pendiente medio'};return {level:'bad',label:'Pendiente alto'};}
     function occupancyState(travelers,capacity){return stateFromPercent(ratioPct(travelers,capacity),80,50,'Ocupación alta','Ocupación media','Ocupación baja');}
     function conversionState(converted,leads){return stateFromPercent(ratioPct(converted,leads),35,15,'Conversión fuerte','Conversión media','Conversión baja');}
@@ -2564,7 +2599,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
       const rows=crmFilteredReport();
       const specs=[['Reservas activas','reservas',false],['Viajeros','viajeros',false],['Cobrado (MXN)','cobrado_mxn',true],['Por cobrar (MXN)','saldo_pendiente_mxn',true]];
       const summaryReserved=rows.reduce((n,r)=>n+(Number(r.valor_reservado_mxn)||0),0),summaryCollected=rows.reduce((n,r)=>n+(Number(r.cobrado_mxn)||0),0),summaryPending=rows.reduce((n,r)=>n+(Number(r.saldo_pendiente_mxn)||0),0);
-      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);if(key==='cobrado_mxn'){const sig=collectionState(summaryCollected,summaryReserved);applyStatState(card,sig.level,sig.label);}if(key==='saldo_pendiente_mxn'){const sig=pendingState(summaryPending,summaryReserved);applyStatState(card,sig.level,sig.label);}host.append(card)}
+      for(const [title,key,money] of specs){const card=document.createElement('div');card.className='crm-highlight';const small=document.createElement('small'),strong=document.createElement('strong'),span=document.createElement('span');small.textContent=title;strong.textContent=money?mxn(rows.reduce((n,r)=>n+(Number(r[key])||0),0)):String(rows.reduce((n,r)=>n+(Number(r[key])||0),0));span.textContent='Datos visibles · mezcla pruebas y reales';card.append(small,strong,span);if(key==='cobrado_mxn'){const sig=v5CollectionStatus(summaryCollected,summaryReserved);applyStatState(card,sig.level,sig.label);}if(key==='saldo_pendiente_mxn'){const sig=pendingState(summaryPending,summaryReserved);applyStatState(card,sig.level,sig.label);}host.append(card)}
       if(note)note.textContent='Consulta completa de '+rows.length+' expedición(es) visibles · Este filtro aplica al resumen, la tabla de resultados por expedición y su exportación. Los otros módulos conservan sus propios filtros.';
       const totalHost=crmById('reportTotals');if(totalHost){
         const keys=['reservas','viajeros','valor_reservado_mxn','cobrado_mxn','gastos_mxn','flujo_neto_mxn','saldo_pendiente_mxn'];
@@ -2721,7 +2756,7 @@ body.logged-in .dl-footer-by .brik-ik{color:#FF4D00 !important;}
         }
         for(const r of records){
           const tr=document.createElement('tr');
-          const collectionSignal=collectionState(r.cobrado_mxn,r.valor_reservado_mxn);
+          const collectionSignal=v5CollectionStatus(r.cobrado_mxn,r.valor_reservado_mxn);
           const pendingSignal=pendingState(r.saldo_pendiente_mxn,r.valor_reservado_mxn);
           const flowSignal=Number(r.flujo_neto_mxn||0)>=0?{level:'good',label:'Flujo positivo'}:{level:'warn',label:'Flujo presionado'};
           const nameCell={html:`<div class="cell-stack"><span class="cell-title">${escapeHtml(r.expedicion||'Sin nombre')}</span><div class="cell-chips">${chipHtml(collectionSignal.label,collectionSignal.level)} ${chipHtml(pendingSignal.label,pendingSignal.level)}</div></div>`};
