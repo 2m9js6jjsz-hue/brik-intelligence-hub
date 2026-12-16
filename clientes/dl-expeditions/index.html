@@ -490,6 +490,17 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
 .dl-subfold-content .table-wrap{max-width:100%}
 @media(max-width:650px){.dl-nav-children{margin-left:9px}.dl-nav-children .dash-nav{font-size:13px}.dl-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dl-collection-trigger{padding:12px!important}.dl-collection-trigger strong{font-size:24px}.dl-collection-disclosure{padding:10px}.dl-collection-detail-head h3{font-size:14px}}
 
+
+/* BRIK · V7: consulta bajo demanda, sin alterar Supabase ni formularios */
+.v7-filter{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:14px 17px;margin:15px 0;background:#f7f2eb;border:1px solid #e0d2c0;border-radius:14px}
+.v7-filter label{display:grid;gap:7px;margin:0;font-size:12px;font-weight:800;color:#365960;min-width:min(100%,260px);flex:1}
+.v7-filter select{padding:11px 35px 11px 12px;margin:0;min-height:42px;width:100%;max-width:510px;border:1px solid #c6b39c;border-radius:9px;background:white;color:#241a15;font-size:13px}
+.v7-filter .v7-filter-msg{margin:0;color:#776959;font-size:12px;line-height:1.4;flex:1;min-width:170px}
+.v7-filter .v7-reset{margin:0;background:white;border:1px solid #d9cbb8;color:#456e77;padding:10px 14px;width:auto;font-size:12px;min-height:42px}
+.v7-data-hidden{display:none!important}
+.v7-list-title{margin:0 0 7px}
+@media(max-width:650px){.v7-filter{padding:12px;display:grid;grid-template-columns:1fr}.v7-filter label,.v7-filter .v7-filter-msg{min-width:0}}
+
 </style>
 <style>
 /* DL / BRIK CRM V3 · panel ejecutivo compacto, sin cambiar escrituras ni RLS */
@@ -3845,7 +3856,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             card.append(actions);
           }
           const detail=kind==='booking'?scheduleBookingDetails.get(x.booking_id):null;
-          const fields=[...(kind==='booking'? [['Expedición',detail?.expedition||'No identificada'],['Reserva',detail?.code||String(x.booking_id||'').slice(0,8)||'Sin referencia'],['Viajeros',detail?.travelers??'No disponible'],['Nota',x.description||'Sin nota'],['Tipo',detail?.is_test?'PRUEBA':'Registro']]:[['Concepto',x.concept||'No indicado']]),['Vencimiento',scheduleDate(x).slice(0,10)||'Sin fecha'],['Monto programado',scheduleMoney(scheduleAmount(x))],...(kind==='booking'&&scheduleAllocationsReady?[['Pagos vinculados',scheduleMoney(scheduleApplied(x))],['Pendiente de este cobro',scheduleMoney(scheduleRemaining(x))]]:[]),['Estado',scheduleDisplayPaid(x)?'Pagado':kind==='booking'&&scheduleAllocationsReady&&scheduleApplied(x)>0?'Parcialmente pagado':scheduleStatus(x)==='cancelled'?'Cancelado':scheduleDate(x).slice(0,10)<scheduleToday()?'Vencido':'Pendiente']];
+          const fields=[...(kind==='booking'? [['Expedición',detail?.expedition||'No identificada'],['Reserva',detail?.code||String(x.booking_id||'').slice(0,8)||'Sin referencia'],['Viajeros',detail?.travelers??'No disponible'],['Nota',x.description||'Sin nota'],['Tipo',detail?.is_test?'PRUEBA':'Registro']]:[['Expedición',scheduleExpeditions.get(x.expedition_id)||'No identificada'],['Concepto',x.concept||'No indicado']]),['Vencimiento',scheduleDate(x).slice(0,10)||'Sin fecha'],['Monto programado',scheduleMoney(scheduleAmount(x))],...(kind==='booking'&&scheduleAllocationsReady?[['Pagos vinculados',scheduleMoney(scheduleApplied(x))],['Pendiente de este cobro',scheduleMoney(scheduleRemaining(x))]]:[]),['Estado',scheduleDisplayPaid(x)?'Pagado':kind==='booking'&&scheduleAllocationsReady&&scheduleApplied(x)>0?'Parcialmente pagado':scheduleStatus(x)==='cancelled'?'Cancelado':scheduleDate(x).slice(0,10)<scheduleToday()?'Vencido':'Pendiente']];
           if(kind==='booking'){
             const bal=scheduleBalance(x.booking_id);
             if(bal){
@@ -4697,5 +4708,133 @@ document.addEventListener('focusin',function(ev){
  el.replaceChildren(...first,...rest);el.value=selected;
 });
 </script>
+
+<script>
+/* DL Expeditions V7 · presentation-only filter + reveal.
+   Does not fetch, send, update or cache user data; original Supabase/RLS stays unchanged. */
+(()=>{
+  'use strict';
+  const settings=[
+   ['agencyMasterRows','Agencia',0],
+   ['expMasterRows','Expedición',0],
+   ['prospectRows','Expedición',2],
+   ['bookingRows','Expedición',0],
+   ['clientRows','Cliente',0],
+   ['paymentRows','Expedición',3],
+   ['expenseRows','Expedición',1],
+   ['quoteRows','Expedición',2]
+  ];
+  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
+  function rowValue(row,column){
+    if(!row||!row.cells||row.cells.length<=column)return '';
+    return clean(row.cells[column].textContent).replace(/\s*·\s*[a-f0-9]{8}\s*$/i,'');
+  }
+  function makeFilter(anchor,title){
+    const bar=document.createElement('div');bar.className='v7-filter';
+    const label=document.createElement('label');label.textContent='Consultar por '+title.toLowerCase();
+    const select=document.createElement('select');select.setAttribute('aria-label','Consultar por '+title.toLowerCase());
+    select.append(new Option('Selecciona para ver los registros',''),new Option('Ver todos los registros','__all__'));
+    label.append(select);
+    const msg=document.createElement('p');msg.className='v7-filter-msg';msg.textContent='Selecciona una opción para desplegar la información.';
+    const reset=document.createElement('button');reset.type='button';reset.className='v7-reset';reset.textContent='Ocultar';
+    reset.addEventListener('click',()=>{select.value='';select.dispatchEvent(new Event('change'));});
+    bar.append(label,msg,reset);anchor.before(bar);return {bar,select,msg};
+  }
+  function updateOptions(select,values){
+    const previous=select.value;
+    const normalized=[...new Set(values.map(clean).filter(v=>v&&v!=='—'&&!/^sin cargar|^pendiente de consulta|^abre esta secci[oó]n|^no hay|^consultando/i.test(v)))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+    select.replaceChildren(new Option('Selecciona para ver los registros',''),new Option('Ver todos los registros','__all__'));
+    normalized.forEach(v=>select.add(new Option(v,v)));
+    if([...select.options].some(o=>o.value===previous))select.value=previous;
+  }
+  function attachTable(id, title, col){
+    const tbody=document.getElementById(id);if(!tbody)return;
+    const table=tbody.closest('table'),desktop=table?.closest('.table-wrap')||table;
+    if(!desktop)return;
+    const mobileIds={expMasterRows:'expMasterMobileList',prospectRows:'prospectMobileList',bookingRows:'bookingMobileList',clientRows:'clientMobileList',paymentRows:'paymentMobileCards',expenseRows:'expenseMobileCards',quoteRows:'quoteMobileCards'};
+    const mobile=document.getElementById(mobileIds[id]||'');
+    const {select,msg}=makeFilter(mobile||desktop,title);
+    const rows=()=>[...tbody.children].filter(x=>x.tagName==='TR');
+    const realRows=()=>rows().filter(r=>r.cells.length>1);
+    function refresh(){
+      const data=realRows();updateOptions(select,data.map(r=>rowValue(r,col)));
+      const value=select.value;
+      const show=!!value;
+      desktop.classList.toggle('v7-data-hidden',!show);
+      if(mobile)mobile.classList.toggle('v7-data-hidden',!show);
+      let visible=0;
+      data.forEach((r,i)=>{
+        const match=value==='__all__'||rowValue(r,col)===value;
+        r.hidden=!match;
+        if(match)visible++;
+        if(mobile?.children[i] && !mobile.children[i].classList.contains('empty-state')) mobile.children[i].hidden=!match;
+      });
+      if(!show){msg.textContent=data.length?`${data.length} registro(s) disponibles. Selecciona un filtro para consultar.`:'Sin registros disponibles o pendiente de carga.';return;}
+      msg.textContent=`${visible} registro(s) para ${value==='__all__'?'todos los filtros':value}.`;
+      if(mobile){[...mobile.children].forEach((el,i)=>{if(i>=data.length)el.hidden=value!=='__all__';});}
+    }
+    select.addEventListener('change',refresh);
+    const observer=new MutationObserver(refresh);
+    observer.observe(tbody,{childList:true});
+    if(mobile)observer.observe(mobile,{childList:true});
+    refresh();
+  }
+  function cardValue(card,label){
+    const rows=[...card.querySelectorAll('.dash-row')];
+    for(const row of rows){const k=row.querySelector('span');if(k&&clean(k.textContent).toLowerCase()===label.toLowerCase())return clean(row.querySelector('b')?.textContent||'');}
+    return '';
+  }
+  function attachCardList(id){
+    const host=document.getElementById(id);if(!host)return;
+    const labels={scheduleReceivedList:'Abonos recibidos',scheduleBookingList:'Cobros programados',scheduleProviderList:'Pagos a proveedores'};
+    const {select,msg}=makeFilter(host,'expedición');
+    const items=()=>[...host.children].filter(x=>x.classList.contains('record-mobile-card'));
+    function refresh(){
+      const cards=items();
+      updateOptions(select,cards.map(card=>cardValue(card,'Expedición')));
+      const chosen=select.value;
+      host.classList.toggle('v7-data-hidden',!chosen);
+      let n=0;
+      cards.forEach(card=>{const yes=chosen==='__all__'||cardValue(card,'Expedición')===chosen;card.hidden=!yes;if(yes)n++;});
+      msg.textContent=!chosen?`${cards.length} registro(s) disponibles · elige una expedición para verlos.`:`${n} registro(s) de ${chosen==='__all__'?'todas las expediciones':chosen}.`;
+    }
+    select.addEventListener('change',refresh);
+    new MutationObserver(refresh).observe(host,{childList:true});
+    refresh();
+  }
+  function attachAlertList(){
+    // This panel is built asynchronously by existing report functions.
+    const alertParent=document.getElementById('alertTotals')?.parentElement;
+    if(!alertParent)return;
+    const alertTable=document.getElementById('alertRows');
+    const {select,msg}=makeFilter(alertTable.closest('.table-wrap'),'expedición');
+    const sync=()=>{
+      const rows=[...(alertTable?.children||[])].filter(r=>r.cells?.length>1);
+      updateOptions(select,rows.map(r=>rowValue(r,0)));
+      const chosen=select.value;
+      const table=alertTable.closest('.table-wrap');table.classList.toggle('v7-data-hidden',!chosen);
+      let n=0;
+      rows.forEach(r=>{const match=chosen==='__all__'||rowValue(r,0)===chosen;r.hidden=!match;if(match)n++;});
+      const detail=document.getElementById('alertFollowupDetail');
+      if(detail){
+        detail.classList.toggle('v7-data-hidden',!chosen);
+        [...detail.querySelectorAll(':scope > article')].forEach(card=>card.hidden=!!chosen&&chosen!=='__all__'&&cardValue(card,'Expedición')!==chosen);
+      }
+      msg.textContent=chosen?`${n} expedición(es) para la selección.`:'Selecciona una expedición para ver el seguimiento detallado.';
+    };
+    select.addEventListener('change',sync);
+    new MutationObserver(sync).observe(alertTable,{childList:true});
+    new MutationObserver(sync).observe(alertParent,{childList:true,subtree:false});
+    sync();
+  }
+  function init(){
+    settings.forEach(item=>attachTable(...item));
+    for(const id of ['scheduleReceivedList','scheduleBookingList','scheduleProviderList'])attachCardList(id);
+    attachAlertList();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </body>
 </html>
