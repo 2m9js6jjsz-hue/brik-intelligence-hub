@@ -848,7 +848,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
               </form><p id="expenseStatus" class="finance-status" role="status"></p>
             </div>
           </div>
-          <div class="dash-panel" style="margin-top:17px"><h2>Pagos registrados</h2><p class="hint">El comprobante se descarga en PDF desde un abono ya guardado. Para enviarlo por WhatsApp, adjunta manualmente el PDF descargado. No es una factura (CFDI) ni comprobación bancaria.</p><p class="finance-status" id="dlReceiptStatus" role="status" aria-live="polite"></p><div id="paymentMobileCards" class="finance-mobile-list"></div><div class="table-wrap finance-desktop-table"><table class="dash-table"><thead><tr><th>Fecha</th><th>Pago</th><th>Cliente</th><th>Expedición / reserva</th><th>Método</th><th>Importe</th><th>Comprobante</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Cargando...</td></tr></tbody></table></div></div>
+          <div class="dash-panel" style="margin-top:17px"><h2>Pagos registrados</h2><p class="hint">Puedes descargar una vista previa marcada PRUEBA · SIN VALIDEZ sin consumir folios. Los comprobantes reales se emiten desde abonos reales con folio consecutivo único generado en Supabase. Para enviarlo por WhatsApp, adjunta manualmente el PDF descargado. No es una factura (CFDI) ni comprobación bancaria.</p><p class="finance-status" id="dlReceiptStatus" role="status" aria-live="polite"></p><div id="paymentMobileCards" class="finance-mobile-list"></div><div class="table-wrap finance-desktop-table"><table class="dash-table"><thead><tr><th>Fecha</th><th>Pago</th><th>Cliente</th><th>Expedición / reserva</th><th>Método</th><th>Importe</th><th>Comprobante</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Cargando...</td></tr></tbody></table></div></div>
           <div class="dash-panel" style="margin-top:17px"><h2>Gastos registrados</h2><div id="expenseMobileCards" class="finance-mobile-list"></div><div class="table-wrap finance-desktop-table"><table class="dash-table"><thead><tr><th>Fecha</th><th>Expedición</th><th>Categoría</th><th>Descripción</th><th>Importe</th><th>Acciones</th></tr></thead><tbody id="expenseRows"><tr><td colspan="5">Cargando...</td></tr></tbody></table></div></div>
           <p class="hint">Los indicadores son registros operativos, no conciliación bancaria ni utilidad contable. Los pagos y gastos solo se guardan cuando Supabase confirma la operación. Los registros cancelados no se eliminan automáticamente.</p>
         </section>
@@ -2296,24 +2296,39 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
     }
     // BRIK v10 · Comprobante de abono, 100% local, lectura de pagos existentes.
     // No inserta registros, no cambia RLS ni confirma movimientos bancarios.
-    function dlReceiptButton(paymentId){
-      const btn=document.createElement('button');btn.type='button';btn.textContent='Descargar comprobante PDF';
+    // La vista previa NO emite folios. Los folios oficiales se asignan en Supabase
+    // de manera atomica, uno por pago, y se reutilizan en cada reimpresion.
+    function dlReceiptButton(paymentId, isPreview=false){
+      const btn=document.createElement('button');btn.type='button';
+      btn.textContent=isPreview?'Vista previa · PDF de prueba':'Descargar comprobante PDF';
       btn.className='dl-receipt-button';
       btn.addEventListener('click',async()=>{
         if(currentRole!=='admin')return;
         btn.disabled=true;
-        const status=fEl('dlReceiptStatus');if(status)status.textContent='Verificando el abono y el saldo en Supabase...';
+        const status=fEl('dlReceiptStatus');
+        if(status)status.textContent=isPreview?'Preparando vista previa sin validez...':'Verificando abono en Supabase...';
         try{
-          const receipt=await dlFetchReceipt(paymentId);
-          const ok=window.confirm('¿Confirmas que este abono ya fue recibido y revisado?\n\n'+receipt.client+'\n'+dlReceiptMoney(receipt.payment.amount_mxn)+' · '+receipt.expedition+'\n\nEl comprobante no sustituye un CFDI.');
-          if(!ok){if(status)status.textContent='No se generó el comprobante; confirma el abono antes de enviarlo.';return;}
+          const receipt=await dlFetchReceipt(paymentId, isPreview);
+          if(isPreview){
+            receipt.folio='SIN FOLIO · VISTA PREVIA';
+            receipt.preview=true;
+            dlDownloadReceiptPdf(receipt);
+            if(status)status.textContent='Vista previa descargada: PRUEBA · SIN VALIDEZ. No se emitió ni reservó folio.';
+            return;
+          }
+          const ok=window.confirm('¿Confirmas que este abono es REAL, fue recibido y revisado?\n\n'+receipt.client+'\n'+dlReceiptMoney(receipt.payment.amount_mxn)+' · '+receipt.expedition+'\n\nSe asignará un folio consecutivo único a este pago. El comprobante no sustituye un CFDI.');
+          if(!ok){if(status)status.textContent='Operación cancelada; no se asignó folio.';return;}
+          const {data:folio,error:folioError}=await supabase.rpc('dl_issue_payment_receipt',{p_payment_id:paymentId});
+          if(folioError||!folio)throw new Error('No se pudo asignar folio consecutivo. Comprueba que se ejecutó la migración SQL: '+(folioError?.message||'respuesta vacía'));
+          receipt.folio=String(folio);
+          receipt.preview=false;
           dlDownloadReceiptPdf(receipt);
-          if(status){status.replaceChildren();status.append(document.createTextNode('PDF descargado. Para enviarlo, adjunta el archivo en WhatsApp o correo. '));
+          if(status){status.replaceChildren();status.append(document.createTextNode('Comprobante '+receipt.folio+' descargado. Para enviarlo, adjunta el PDF. '));
             const link=document.createElement('a');link.textContent='Preparar mensaje de WhatsApp';
             link.href='https://wa.me/?text='+encodeURIComponent('Hola, '+receipt.client+'. Te comparto el comprobante del abono '+dlReceiptMoney(receipt.payment.amount_mxn)+' para '+receipt.expedition+'. Folio '+receipt.folio+'. Saldo después del abono: '+dlReceiptMoney(receipt.balance)+'. Adjuntamos el PDF de DL Expeditions.');
             link.target='_blank';link.rel='noopener noreferrer';status.append(link);
           }
-        }catch(error){if(status)status.textContent='No se pudo emitir el comprobante: '+error.message;}
+        }catch(error){if(status)status.textContent=(isPreview?'No se pudo crear la vista previa: ':'No se pudo emitir el comprobante: ')+error.message;}
         finally{btn.disabled=false;}
       });
       return btn;
@@ -2323,7 +2338,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       const str=String(value||'').slice(0,10),m=str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m?`${m[3]}/${m[2]}/${m[1]}`:(str||'No registrada');
     };
-    async function dlFetchReceipt(paymentId){
+    async function dlFetchReceipt(paymentId, allowTest=false){
       if(currentRole!=='admin')throw new Error('No tienes permisos para emitir comprobantes.');
       const {data:payment,error:paymentError}=await supabase.from('payments')
         .select('id,booking_id,amount_mxn,paid_at,payment_method,payment_number,created_at')
@@ -2334,7 +2349,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
         .eq('id',payment.booking_id).single();
       if(bookingError||!booking)throw new Error('No se pudo verificar la reserva: '+(bookingError?.message||'sin acceso'));
       if(booking.status==='cancelled')throw new Error('La reserva está cancelada. Confirma con administración antes de emitir un comprobante.');
-      if(booking.is_test===true)throw new Error('Esta reserva está marcada como PRUEBA. No se emiten comprobantes a viajeros por operaciones de prueba.');
+      if(booking.is_test===true&&!allowTest)throw new Error('Esta reserva es PRUEBA. Solo se permite una vista previa SIN VALIDEZ.');
       const [payments,exps,person,customer,schedule]=await Promise.all([
         supabase.from('payments').select('id,amount_mxn,paid_at,created_at,payment_number').eq('booking_id',booking.id).order('paid_at',{ascending:true}).limit(501),
         supabase.from('expeditions').select('name').eq('id',booking.expedition_id).maybeSingle(),
@@ -2365,7 +2380,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       }
       if(!dueDates.length&&booking.next_payment_due_on){const due=String(booking.next_payment_due_on).slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due>=String(payment.paid_at||'').slice(0,10))dueDates=[due];}
       const number=payment.payment_number?String(payment.payment_number).padStart(3,'0'):payment.id.slice(0,8).toUpperCase();
-      const folio='DL-AB-'+booking.id.slice(0,8).toUpperCase()+'-'+number;
+      const folio='SIN ASIGNAR'; // Solo Supabase asigna el folio oficial; la vista previa no consume folios.
       return {payment,booking,folio,client,expedition:exps.data.name,total:total/100,paid:paid/100,balance:balance/100,dueDates:dueDates.slice(0,3)};
     }
     function dlDownloadReceiptPdf(receipt){
@@ -2382,8 +2397,8 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       box(0,748,595,94,0.18,0.13,0.10);
       text('DL EXPEDITIONS',46,792,23,true,1,1,1);
       text('VIAJES QUE DEJAN HUELLA',47,773,9,false,.91,.80,.65);
-      text('COMPROBANTE DE ABONO',46,707,19,true);
-      text('Folio: '+receipt.folio,46,680,11,true);
+      text(receipt.preview?'VISTA PREVIA · SIN VALIDEZ':'COMPROBANTE DE ABONO',46,707,receipt.preview?17:19,true,receipt.preview?.72:.14,receipt.preview?.13:.18,receipt.preview?.12:.20);
+      text(receipt.preview?'Folio: NO ASIGNADO':'Folio: '+receipt.folio,46,680,11,true);
       text('Fecha del pago: '+dlReceiptDate(receipt.payment.paid_at),46,657,11);
       line(46,635,549,635);
       text('Viajero',46,607,10,false,.45,.40,.34);
@@ -2402,9 +2417,14 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       text('Fechas de pago programadas',46,240,10,true,.39,.32,.25);
       text(receipt.dueDates.length?receipt.dueDates.map(dlReceiptDate).join('  ·  '):'Sin fechas programadas verificables',46,218,10);
       line(46,181,549,181);
-      text('Este documento acredita el registro administrativo del abono indicado.',46,160,9);
+      text(receipt.preview?'DOCUMENTO DE PRUEBA: NO ACREDITA PAGOS NI PUEDE ENVIARSE AL VIAJERO.':'Este documento acredita el registro administrativo del abono indicado.',46,160,receipt.preview?8:9,receipt.preview,.72,.16,.13);
       text('No sustituye un CFDI ni la conciliación del depósito con el banco.',46,146,9);
       text('DL Expeditions  |  contacto@dlexpeditions.com  |  +52 55 3222 9273',46,114,9);
+      if(receipt.preview){
+        // Marca diagonal central visible, integrada en el PDF (no depende del visor).
+        ops.push('q 0.86 0.20 0.16 rg 0.73 0.68 -0.68 0.73 125 335 cm BT /F2 43 Tf 0 0 Td (PRUEBA) Tj ET Q');
+        ops.push('q 0.86 0.20 0.16 rg 0.73 0.68 -0.68 0.73 175 285 cm BT /F2 22 Tf 0 0 Td (SIN VALIDEZ) Tj ET Q');
+      }
       const stream=ops.join('\n')+'\n';
       // Ensamblado PDF binario compatible con caracteres acentuados WinAnsi.
       const toBytes=s=>Uint8Array.from([...s].map(c=>{const n=c.charCodeAt(0);return n<256?n:63;}));
@@ -2428,7 +2448,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       putStr(`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
       const blob=new Blob(chunks,{type:'application/pdf'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download=receipt.folio+'.pdf';document.body.appendChild(link);link.click();link.remove();
+      link.href=url;link.download=(receipt.preview?'DL_VISTA_PREVIA_'+String(receipt.payment.id).slice(0,8):receipt.folio)+'.pdf';document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     }
     async function loadFinances(){
@@ -2458,11 +2478,11 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       updateFinanceBalance();
       const payRows=fEl('paymentRows'),expRows=fEl('expenseRows');payRows.replaceChildren();expRows.replaceChildren();
       const payCards=fEl('paymentMobileCards'),expenseCards=fEl('expenseMobileCards');payCards.replaceChildren();expenseCards.replaceChildren();
-      for(const p of pr.data||[]){const r=document.createElement('tr'),b=financeBookings.get(p.booking_id);putCell(r,p.paid_at?new Date(p.paid_at).toLocaleDateString('es-MX'):'—');putCell(r,p.payment_number?'Abono #'+p.payment_number:'Sin número');putCell(r,financeProspects.get(b?.prospect_id)?.alias||b?.customer_name||'Cliente sin identificar');putCell(r,(financeExpeditions.get(b?.expedition_id)?.name||'Reserva')+' · '+p.booking_id.slice(0,8));putCell(r,financePaymentMethods[p.payment_method]||p.payment_method);putCell(r,mxn(p.amount_mxn));const receiptCell=document.createElement('td');if(currentRole==='admin')receiptCell.appendChild(dlReceiptButton(p.id));else receiptCell.textContent='—';r.appendChild(receiptCell);payRows.appendChild(r);
+      for(const p of pr.data||[]){const r=document.createElement('tr'),b=financeBookings.get(p.booking_id);putCell(r,p.paid_at?new Date(p.paid_at).toLocaleDateString('es-MX'):'—');putCell(r,p.payment_number?'Abono #'+p.payment_number:'Sin número');putCell(r,financeProspects.get(b?.prospect_id)?.alias||b?.customer_name||'Cliente sin identificar');putCell(r,(financeExpeditions.get(b?.expedition_id)?.name||'Reserva')+' · '+p.booking_id.slice(0,8));putCell(r,financePaymentMethods[p.payment_method]||p.payment_method);putCell(r,mxn(p.amount_mxn));const receiptCell=document.createElement('td');if(currentRole==='admin'){receiptCell.appendChild(dlReceiptButton(p.id,true));if(b?.is_test!==true)receiptCell.appendChild(dlReceiptButton(p.id,false));}else receiptCell.textContent='—';r.appendChild(receiptCell);payRows.appendChild(r);
         const mobilePayCard=financeMobileCard(payCards,financeProspects.get(b?.prospect_id)?.alias||b?.customer_name||'Cliente sin identificar',[
           ['Pago',p.payment_number?'Abono #'+p.payment_number:'Sin número'],['Expedición',financeExpeditions.get(b?.expedition_id)?.name||'Reserva'],['Fecha',p.paid_at?new Date(p.paid_at).toLocaleDateString('es-MX'):'—'],['Importe',mxn(p.amount_mxn)],['Método',financePaymentMethods[p.payment_method]||p.payment_method]
         ]);
-        if(currentRole==='admin')mobilePayCard.appendChild(dlReceiptButton(p.id));
+        if(currentRole==='admin'){mobilePayCard.appendChild(dlReceiptButton(p.id,true));if(b?.is_test!==true)mobilePayCard.appendChild(dlReceiptButton(p.id,false));}
       }
       for(const x of xr.data||[]){const r=document.createElement('tr');putCell(r,x.spent_at||'—');putCell(r,financeExpeditions.get(x.expedition_id)?.name||'Expedición');putCell(r,financeCategories[x.category]||x.category);putCell(r,x.description);putCell(r,mxn(x.amount_mxn));
         const actions=document.createElement('td');
