@@ -1538,6 +1538,8 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
         const wasEditing=Boolean(editingProspectId);
         resetProspectEditor();
         await loadProspects();
+        // Sincronizar también el catálogo que utiliza Reservas después de cada alta o edición.
+        await loadBookings();
         prospectStatus.textContent=wasEditing?'Prospecto actualizado correctamente en Supabase.':'Prospecto guardado correctamente en Supabase.';
       }catch(error){showProspectError(error);}finally{btn.disabled=false;}
     });
@@ -3868,7 +3870,11 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       document.querySelectorAll('[data-section]').forEach(sec=>sec.classList.toggle('active',sec.dataset.section===page));
       document.querySelector('#greeting').textContent=pageTitles[page][0];
       document.querySelector('#pageSubtitle').textContent=pageTitles[page][1];
-      if(page==='reservas'&&currentRole){preparedQuote=null;bookingStatus.textContent='';}
+      if(page==='reservas'&&currentRole){
+        preparedQuote=null;
+        bookingStatus.textContent='Actualizando prospectos y reservas...';
+        loadBookings().catch(error=>bookingError(error));
+      }
       if(page==='agencias'&&currentRole)loadAgencyMaster();
       if(page==='expediciones'&&currentRole)loadExpeditionMaster();
       if(page==='finanzas'&&currentRole)loadFinances();
