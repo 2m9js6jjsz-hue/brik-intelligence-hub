@@ -601,6 +601,13 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
 <style>
 .dl-receipt-button{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;max-width:100%;font-size:12px!important;padding:9px 13px!important;margin:5px 0!important;background:#2d4b4c!important;color:white!important;border:1px solid #2d4b4c!important;border-radius:6px!important;cursor:pointer}.dl-receipt-button:disabled{opacity:.55;cursor:wait}.finance-mobile-card .dl-receipt-button{margin-top:12px!important;width:100%!important}#dlReceiptStatus a{text-decoration:underline;color:#246175;font-weight:700}
 </style>
+<style id="dl-prospecto-contacto-estilos">
+.dl-prospect-phone-field{min-width:0;display:flex;flex-direction:column;gap:6px}
+.dl-prospect-phone-field>label{font-weight:700;font-size:13px;color:#30424b}
+.dl-prospect-phone-field select,.dl-prospect-phone-field input{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.dl-prospect-phone-field small{font-size:12px;line-height:1.45;color:#60727a}
+.dl-prospect-phone-field #pPhoneCustom[hidden]{display:none!important}
+</style>
 </head>
 <body>
   <main class="card">
@@ -751,13 +758,13 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
           <p>Registra oportunidades y consulta los prospectos guardados en Supabase. El acceso de consulta no permite registrar nuevos.</p>
           <form id="prospectForm" class="prospect-form" hidden>
             <label>Nombre completo del prospecto *<input id="pAlias" maxlength="120" required placeholder="Ej. Juan Pérez"></label>
-            <label>Teléfono del prospecto (pendiente de habilitar guardado)<input id="pContactPhone" type="tel" maxlength="40" placeholder="Ej. +52 55 1234 5678"></label>
-            <label>Correo del prospecto (pendiente de habilitar guardado)<input id="pContactEmail" type="email" maxlength="180" placeholder="Ej. cliente@correo.com"></label>
-            <label style="grid-column:1/-1">Requerimiento especial del prospecto (pendiente de guardado seguro)<textarea id="pSpecialRequirement" rows="3" maxlength="1200" placeholder="Ej. Preferencia de habitación o solicitud de accesibilidad. No ingreses alergias ni información médica real todavía."></textarea></label>
-            <p class="hint" style="grid-column:1/-1;color:#855322">Este campo pertenece a la persona registrada en Prospectos y también deberá poder editarse desde su historial en Clientes. Aún NO se almacena; si lo completas, se bloqueará el guardado para evitar pérdida de información.</p>
-            <p class="hint" style="grid-column:1/-1;color:#855322">Para no perder información, si escribes teléfono o correo en Prospectos, el sistema impedirá guardar hasta habilitar sus columnas en Supabase. No registres esos datos en otro módulo: la integración está pendiente.</p>
+            <div class="dl-prospect-phone-field"><label for="pPhoneCountry">País y prefijo del teléfono</label><select id="pPhoneCountry" aria-label="País y prefijo telefónico"><option value="+52" selected>México (+52)</option><option value="+506">Costa Rica (+506)</option><option value="+1">Estados Unidos / Canadá (+1)</option><option value="+502">Guatemala (+502)</option><option value="+503">El Salvador (+503)</option><option value="+504">Honduras (+504)</option><option value="+505">Nicaragua (+505)</option><option value="+507">Panamá (+507)</option><option value="+501">Belice (+501)</option><option value="+57">Colombia (+57)</option><option value="+54">Argentina (+54)</option><option value="+56">Chile (+56)</option><option value="+51">Perú (+51)</option><option value="+593">Ecuador (+593)</option><option value="+58">Venezuela (+58)</option><option value="+598">Uruguay (+598)</option><option value="+595">Paraguay (+595)</option><option value="+591">Bolivia (+591)</option><option value="+55">Brasil (+55)</option><option value="+1">República Dominicana (+1)</option><option value="+1">Puerto Rico (+1)</option><option value="+53">Cuba (+53)</option><option value="+34">España (+34)</option><option value="+351">Portugal (+351)</option><option value="+33">Francia (+33)</option><option value="+39">Italia (+39)</option><option value="+49">Alemania (+49)</option><option value="+44">Reino Unido (+44)</option><option value="+353">Irlanda (+353)</option><option value="+41">Suiza (+41)</option><option value="+31">Países Bajos (+31)</option><option value="+32">Bélgica (+32)</option><option value="+61">Australia (+61)</option><option value="+64">Nueva Zelanda (+64)</option><option value="+81">Japón (+81)</option><option value="+86">China (+86)</option><option value="+91">India (+91)</option><option value="+82">Corea del Sur (+82)</option><option value="+27">Sudáfrica (+27)</option><option value="+971">Emiratos Árabes Unidos (+971)</option><option value="custom">Otro prefijo…</option></select><input id="pPhoneCustom" type="text" inputmode="tel" placeholder="Ej. +123" maxlength="6" pattern="\+[0-9]{1,4}" hidden aria-label="Prefijo telefónico internacional"><label for="pContactPhone">Número de teléfono (sin prefijo)</label><input id="pContactPhone" type="tel" inputmode="tel" maxlength="25" placeholder="Ej. 55 1234 5678" autocomplete="tel-national"><small>Selecciona el país y escribe solo el número nacional. Se guardará con su prefijo internacional.</small></div>
+            <label>Correo electrónico del prospecto<input id="pContactEmail" type="email" maxlength="180" autocomplete="email" placeholder="Ej. cliente@correo.com"></label>
+            <label style="grid-column:1/-1">Requerimiento especial del prospecto (opcional)<textarea id="pSpecialRequirement" rows="3" maxlength="1200" placeholder="Ej. Preferencia de habitación. Evita introducir información médica sensible hasta validar la privacidad."></textarea></label>
+            <p class="hint" style="grid-column:1/-1">Los datos se guardan en la ficha de Prospectos. No crees una segunda ficha en Clientes. Evita datos médicos sensibles hasta revisar el aviso de privacidad y permisos de lectura.</p>
+            <p class="hint" style="grid-column:1/-1">Teléfono y correo son opcionales, pero si los ingresas se guardarán con el prospecto después de aplicar la migración correspondiente en Supabase.</p>
             <label>Expedición *<select id="pExpedition" required><option value="">Cargando expediciones...</option></select></label>
-            <label>Canal de contacto *<select id="pChannel" required><option value="">Seleccionar</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="directo">Directo</option><option value="agency">Agencia</option><option value="otro">Otro</option></select></label>
+            <label>Canal de contacto *<select id="pChannel" required><option value="">Seleccionar</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="web">Web</option><option value="directo">Directo</option><option value="agency">Agencia</option><option value="otro">Otro</option></select></label>
             <label id="pAgencyWrap" hidden>Agencia de origen *<select id="pAgency"><option value="">Seleccionar agencia</option></select></label>
              <label id="pStageWrap" hidden>Etapa *<select id="pStage" required><option value="new">Nuevo</option><option value="follow_up">En seguimiento</option><option value="quoted">Cotización enviada</option><option value="converted">Convertido</option><option value="lost">Perdido</option></select></label>
             <button id="saveProspect" type="submit">Guardar prospecto</button><button id="cancelProspectEdit" type="button" hidden style="background:#fff;color:#17252c;border:1px solid #ef915d">Cancelar edición</button>
@@ -765,7 +772,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
           <p id="prospectStatus" class="prospect-status" role="status"></p>
           <div class="dl-filter-toolbar"><label>Consultar prospectos por expedición<select id="dlProspectExpFilter"><option value="">Seleccionar para consultar</option><option value="__all__">Todas las expediciones</option></select></label><button class="outline-btn" id="dlProspectClear" type="button">Mostrar todas</button></div>
           <div id="prospectMobileList" class="record-mobile-list" aria-label="Prospectos registrados"></div><div class="table-wrap record-desktop-table"><table class="dash-table"><thead><tr><th>Prospecto</th><th>Canal</th><th>Expedición</th><th>Etapa</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="prospectRows"><tr><td colspan="5">Inicia sesión para consultar los registros.</td></tr></tbody></table></div>
-          <p class="hint"><strong>Teléfono y correo:</strong> se incorporarán a la ficha de prospecto después de agregar y validar sus columnas en Supabase. No crees otra ficha en Clientes; esperaremos a habilitar el guardado seguro en Prospectos.</p><p class="hint">Los registros se guardan en la nube. Las etapas son etiquetas operativas; valida sus valores con las reglas de tu base de datos.</p>
+          <p class="hint"><strong>Contacto del prospecto:</strong> teléfono, correo y observaciones pertenecen a esta ficha; mantén los permisos de acceso restringidos a los usuarios autorizados.</p><p class="hint">Los registros se guardan en la nube. Las etapas son etiquetas operativas; valida sus valores con las reglas de tu base de datos.</p>
         </div></section>
         <section class="page" data-section="reservas"><div class="dash-panel">
           <div class="section-head"><h2>Reservas por expedición</h2><span id="bookingCount" class="pill">Cargando...</span></div>
@@ -987,7 +994,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
                 <div id="qQuickProspectPanel" hidden>
                   <p class="hint">Registra el prospecto sin salir del cotizador. Se asociará automáticamente a la expedición seleccionada.</p>
                   <label>Nombre o referencia *<input id="qNewAlias" maxlength="120" placeholder="Ej. Juan Pérez" autocomplete="off"></label>
-                  <label>Canal de contacto *<select id="qNewChannel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="directo">Directo</option><option value="agency">Agencia</option><option value="otro">Otro</option></select></label>
+                  <label>Canal de contacto *<select id="qNewChannel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="web">Web</option><option value="directo">Directo</option><option value="agency">Agencia</option><option value="otro">Otro</option></select></label>
                   <label id="qNewAgencyWrap" hidden>Agencia de origen *<select id="qNewAgency"><option value="">Seleccionar agencia</option></select></label>
                    <div class="quote-actions"><button type="button" id="qSaveNewProspect">Guardar y asociar</button><button type="button" id="qCancelNewProspect" class="outline-btn">Cancelar</button></div>
                   <p id="qQuickProspectStatus" class="hint" role="status"></p>
@@ -1343,9 +1350,33 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       fillAgencySelect(document.querySelector('#qNewAgency'),data||[]);
     }
     const cancelProspectEdit=document.querySelector('#cancelProspectEdit');
-    function resetProspectEditor(){editingProspectId=null;prospectForm.reset();document.querySelector('#saveProspect').textContent='Guardar prospecto';cancelProspectEdit.hidden=true;syncProspectAgency();}
+    function resetProspectEditor(){editingProspectId=null;prospectForm.reset();countrySelect.value='+52';syncPhonePrefix();document.querySelector('#saveProspect').textContent='Guardar prospecto';cancelProspectEdit.hidden=true;syncProspectAgency();}
     cancelProspectEdit.addEventListener('click',()=>{resetProspectEditor();prospectStatus.textContent='Edición cancelada.';});
-    const channelNames={whatsapp:'WhatsApp',instagram:'Instagram',directo:'Directo',direct:'Directo',agencia:'Agencia',agency:'Agencia',otro:'Otro'};
+    const countrySelect=document.querySelector('#pPhoneCountry');
+    const prefixCustom=document.querySelector('#pPhoneCustom');
+    const phoneInput=document.querySelector('#pContactPhone');
+    function syncPhonePrefix(){prefixCustom.hidden=countrySelect.value!=='custom';prefixCustom.required=!prefixCustom.hidden;if(prefixCustom.hidden)prefixCustom.value='';}
+    countrySelect.addEventListener('change',syncPhonePrefix);
+    syncPhonePrefix();
+    function parseStoredPhone(value){
+      const raw=String(value||'').replace(/[^+\d]/g,'');
+      if(!raw){countrySelect.value='+52';phoneInput.value='';syncPhonePrefix();return;}
+      const available=[...countrySelect.options].map(o=>o.value).filter(x=>/^\+\d+$/.test(x)).sort((a,b)=>b.length-a.length);
+      const prefix=available.find(x=>raw.startsWith(x));
+      if(prefix){countrySelect.value=prefix;syncPhonePrefix();phoneInput.value=raw.slice(prefix.length);}
+      else{countrySelect.value='custom';syncPhonePrefix();const m=/^(\+\d{1,4})(\d{7,})$/.exec(raw);prefixCustom.value=m?.[1]||'';phoneInput.value=m?.[2]||raw.replace(/^\+/,'');}
+    }
+    function validatedContactPhone(){
+      const local=phoneInput.value.replace(/[\s().-]/g,'');
+      if(!local)return null;
+      if(!/^\d{7,14}$/.test(local))throw new Error('El teléfono debe tener entre 7 y 14 dígitos, sin escribir el prefijo del país.');
+      const prefix=countrySelect.value==='custom'?prefixCustom.value.trim():countrySelect.value;
+      if(!/^\+\d{1,4}$/.test(prefix))throw new Error('Selecciona un país o escribe un prefijo internacional válido.');
+      const finalNumber=prefix+local;
+      if(finalNumber.replace(/\D/g,'').length>15)throw new Error('El teléfono internacional no puede superar 15 dígitos.');
+      return finalNumber;
+    }
+    const channelNames={whatsapp:'WhatsApp',instagram:'Instagram',web:'Web',directo:'Directo',direct:'Directo',agencia:'Agencia',agency:'Agencia',otro:'Otro'};
     const isAgencyChannel=channel=>channel==='agency'||channel==='agencia';
     let expeditionsById=new Map();
     function putCell(row,value){const cell=document.createElement('td');if(value && typeof value==='object'){if(value.html!=null)cell.innerHTML=String(value.html);else if(value.nodeType)cell.appendChild(value);else cell.textContent=value.text!=null?String(value.text):(value==null?'—':String(value));}else cell.textContent=value==null?'—':String(value);row.appendChild(cell);}
@@ -1377,13 +1408,20 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       if(buttonText&&onClick){const button=document.createElement('button');button.type='button';button.textContent=buttonText;button.addEventListener('click',onClick);card.appendChild(button);}
       return card;
     }
-    function showProspectError(error){prospectStatus.textContent='No fue posible completar la operación: '+(error?.message||'Error desconocido')+'. Revisa los permisos RLS y la conexión.';}
+    function showProspectError(error){
+      const msg=error?.message||'Error desconocido';
+      prospectStatus.textContent=/column .* (phone|email|special_requirement)|schema cache/i.test(msg)
+        ? 'Faltan columnas de contacto en Supabase. Ejecuta primero la migración SQL de Prospectos. Detalle: '+msg
+        : /channel|check constraint|invalid input value for enum/i.test(msg)
+          ? 'El canal elegido no está habilitado en Supabase. Revisa la restricción de valores para incluir «web». Detalle: '+msg
+          : 'No fue posible completar la operación: '+msg+'. Revisa los permisos RLS y la conexión.';
+    }
     async function loadProspects(){
       prospectForm.hidden=currentRole!=='admin';
       prospectStatus.textContent='Cargando información...';
       const [expResult,prosResult,agencyResult]=await Promise.all([
         supabase.from('expeditions').select('id,name').order('name'),
-        supabase.from('prospects').select('id,alias,channel,stage,expedition_id,agency_id,created_at').order('created_at',{ascending:false}).limit(500),
+        supabase.from('prospects').select('id,alias,channel,stage,expedition_id,agency_id,created_at,phone,email,special_requirement').order('created_at',{ascending:false}).limit(500),
         supabase.from('agencies').select('id,name').order('name').limit(500)
       ]);
       if(expResult.error){showProspectError(expResult.error);return;}
@@ -1417,6 +1455,9 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
           editProspect=()=>{
             editingProspectId=p.id;
             document.querySelector('#pAlias').value=p.alias||'';
+            parseStoredPhone(p.phone);
+            document.querySelector('#pContactEmail').value=p.email||'';
+            document.querySelector('#pSpecialRequirement').value=p.special_requirement||'';
             document.querySelector('#pExpedition').value=p.expedition_id||'';
             document.querySelector('#pChannel').value=isAgencyChannel(p.channel)?'agency':(p.channel||'');
             syncProspectAgency();document.querySelector('#pAgency').value=p.agency_id||'';
@@ -1463,16 +1504,16 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       e.preventDefault();
       if(currentRole!=='admin'){prospectStatus.textContent='No tienes permiso para registrar prospectos.';return;}
       if(!prospectForm.reportValidity())return;
-      if(document.querySelector('#pContactPhone')?.value.trim()||document.querySelector('#pContactEmail')?.value.trim()||document.querySelector('#pSpecialRequirement')?.value.trim()){
-        prospectStatus.textContent='No se guardó el prospecto: teléfono, correo o requerimiento especial todavía no tienen columnas validadas en Supabase. No se creó el registro: los datos de contacto requieren integración segura en Prospectos. No crees una ficha duplicada en Clientes.';
-        return;
-      }
       const btn=document.querySelector('#saveProspect');btn.disabled=true;
       prospectStatus.textContent='Guardando prospecto...';
       const selectedChannel=document.querySelector('#pChannel').value;
       const channel=selectedChannel==='agencia'?'agency':selectedChannel;
       const agency_id=isAgencyChannel(channel)?(document.querySelector('#pAgency').value||null):null;
-      const payload={alias:document.querySelector('#pAlias').value.trim(),expedition_id:document.querySelector('#pExpedition').value,channel,agency_id};
+      let phone;
+      try{phone=validatedContactPhone();}catch(err){prospectStatus.textContent=err.message;return;}
+      const email=document.querySelector('#pContactEmail').value.trim().toLowerCase()||null;
+      const special_requirement=document.querySelector('#pSpecialRequirement').value.trim()||null;
+      const payload={alias:document.querySelector('#pAlias').value.trim(),expedition_id:document.querySelector('#pExpedition').value,channel,agency_id,phone,email,special_requirement};
       // Las etapas son resultado del flujo comercial, no un campo editable manualmente.
       if(!editingProspectId)payload.stage='new';
       try{
