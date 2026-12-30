@@ -762,7 +762,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
             <label>Correo electrónico del prospecto<input id="pContactEmail" type="email" maxlength="180" autocomplete="email" placeholder="Ej. cliente@correo.com"></label>
             <label style="grid-column:1/-1">Requerimiento especial del prospecto (opcional)<textarea id="pSpecialRequirement" rows="3" maxlength="1200" placeholder="Ej. Preferencia de habitación. Evita introducir información médica sensible hasta validar la privacidad."></textarea></label>
             <p class="hint" style="grid-column:1/-1">Los datos se guardan en la ficha de Prospectos. No crees una segunda ficha en Clientes. Evita datos médicos sensibles hasta revisar el aviso de privacidad y permisos de lectura.</p>
-            <p class="hint" style="grid-column:1/-1">Teléfono y correo son opcionales, pero si los ingresas se guardarán con el prospecto después de aplicar la migración correspondiente en Supabase.</p>
+            <p class="hint" style="grid-column:1/-1">Teléfono y correo son opcionales. Si se ingresan, se guardan en la ficha del prospecto.</p>
             <label>Expedición *<select id="pExpedition" required><option value="">Cargando expediciones...</option></select></label>
             <label>Canal de contacto *<select id="pChannel" required><option value="">Seleccionar</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="web">Web</option><option value="directo">Directo</option><option value="agency">Agencia</option><option value="otro">Otro</option></select></label>
             <label id="pAgencyWrap" hidden>Agencia de origen *<select id="pAgency"><option value="">Seleccionar agencia</option></select></label>
@@ -1411,7 +1411,7 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
     function showProspectError(error){
       const msg=error?.message||'Error desconocido';
       prospectStatus.textContent=/column .* (phone|email|special_requirement)|schema cache/i.test(msg)
-        ? 'Faltan columnas de contacto en Supabase. Ejecuta primero la migración SQL de Prospectos. Detalle: '+msg
+        ? 'Error en las columnas de contacto. Se esperan contact_phone y contact_email en Supabase. Detalle: '+msg
         : /channel|check constraint|invalid input value for enum/i.test(msg)
           ? 'El canal elegido no está habilitado en Supabase. Revisa la restricción de valores para incluir «web». Detalle: '+msg
           : 'No fue posible completar la operación: '+msg+'. Revisa los permisos RLS y la conexión.';
@@ -1421,22 +1421,34 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       prospectStatus.textContent='Cargando información...';
       const [expResult,prosResult,agencyResult]=await Promise.all([
         supabase.from('expeditions').select('id,name').order('name'),
-        supabase.from('prospects').select('id,alias,channel,stage,expedition_id,agency_id,created_at,phone,email,special_requirement').order('created_at',{ascending:false}).limit(500),
+        supabase.from('prospects').select('id,alias,channel,stage,expedition_id,agency_id,created_at,contact_phone,contact_email,special_requirement').order('created_at',{ascending:false}).limit(500),
         supabase.from('agencies').select('id,name').order('name').limit(500)
       ]);
-      if(expResult.error){showProspectError(expResult.error);return;}
-      if(prosResult.error||agencyResult.error){showProspectError(prosResult.error||agencyResult.error);return;}
+      // Populate the expedition selector independently: a broken prospect query must not hide available expeditions.
+      const sel=document.querySelector('#pExpedition');
+      if(expResult.error){
+        expeditionsById=new Map();
+        sel.replaceChildren(new Option('Error al consultar expediciones',''));
+        dlFillExpeditionFilter('dlProspectExpFilter',[]);
+        showProspectError(expResult.error);
+        prospectCount.textContent='Error al cargar';
+        return;
+      }
+      expeditionsById=new Map((expResult.data||[]).map(x=>[x.id,x.name]));
+      sel.replaceChildren(new Option('Seleccionar expedición',''));
+      for(const e of expResult.data||[])sel.add(new Option(e.name,e.id));
+      dlFillExpeditionFilter('dlProspectExpFilter',expResult.data||[]);
+      if(prosResult.error||agencyResult.error){
+        showProspectError(prosResult.error||agencyResult.error);
+        prospectCount.textContent='Error al cargar';
+        return;
+      }
       prospectAgencies=new Map((agencyResult.data||[]).map(a=>[a.id,a]));
       fillAgencySelect(document.querySelector('#pAgency'),agencyResult.data||[]);
       fillAgencySelect(document.querySelector('#qNewAgency'),agencyResult.data||[]);
       syncProspectAgency();
-      expeditionsById=new Map((expResult.data||[]).map(x=>[x.id,x.name]));
-      const sel=document.querySelector('#pExpedition');
-      sel.replaceChildren(new Option('Seleccionar expedición',''));
-      for(const e of expResult.data||[])sel.add(new Option(e.name,e.id));
       prospectRows.replaceChildren();
       const prospectMobileList=document.querySelector('#prospectMobileList');prospectMobileList.replaceChildren();
-      dlFillExpeditionFilter('dlProspectExpFilter',expResult.data||[]);
       const chosenProspectExp=document.getElementById('dlProspectExpFilter').value;
       const prospects=[...(prosResult.data||[])].filter(p=>!chosenProspectExp||chosenProspectExp==='__all__'||p.expedition_id===chosenProspectExp).sort((a,b)=>String(a.alias||'').localeCompare(String(b.alias||''),'es',{sensitivity:'base'}));
       if(!prospects.length){const tr=document.createElement('tr');putCell(tr,'Todavía no hay prospectos registrados.');prospectRows.appendChild(tr);prospectRows.firstChild.firstChild.colSpan=6;prospectMobileList.textContent='Todavía no hay prospectos registrados.';}
@@ -1455,8 +1467,8 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
           editProspect=()=>{
             editingProspectId=p.id;
             document.querySelector('#pAlias').value=p.alias||'';
-            parseStoredPhone(p.phone);
-            document.querySelector('#pContactEmail').value=p.email||'';
+            parseStoredPhone(p.contact_phone);
+            document.querySelector('#pContactEmail').value=p.contact_email||'';
             document.querySelector('#pSpecialRequirement').value=p.special_requirement||'';
             document.querySelector('#pExpedition').value=p.expedition_id||'';
             document.querySelector('#pChannel').value=isAgencyChannel(p.channel)?'agency':(p.channel||'');
@@ -1510,10 +1522,10 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       const channel=selectedChannel==='agencia'?'agency':selectedChannel;
       const agency_id=isAgencyChannel(channel)?(document.querySelector('#pAgency').value||null):null;
       let phone;
-      try{phone=validatedContactPhone();}catch(err){prospectStatus.textContent=err.message;return;}
+      try{phone=validatedContactPhone();}catch(err){prospectStatus.textContent=err.message;btn.disabled=false;return;}
       const email=document.querySelector('#pContactEmail').value.trim().toLowerCase()||null;
       const special_requirement=document.querySelector('#pSpecialRequirement').value.trim()||null;
-      const payload={alias:document.querySelector('#pAlias').value.trim(),expedition_id:document.querySelector('#pExpedition').value,channel,agency_id,phone,email,special_requirement};
+      const payload={alias:document.querySelector('#pAlias').value.trim(),expedition_id:document.querySelector('#pExpedition').value,channel,agency_id,contact_phone:phone,contact_email:email,special_requirement};
       // Las etapas son resultado del flujo comercial, no un campo editable manualmente.
       if(!editingProspectId)payload.stage='new';
       try{
