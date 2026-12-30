@@ -2388,51 +2388,85 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       const normalize=text=>String(text??'').replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,' ');
       const esc=text=>normalize(text).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
       const ops=[];
-      const line=(x1,y1,x2,y2)=>ops.push(`${x1} ${y1} m ${x2} ${y2} l S`);
+      const ink=[.17,.13,.11], muted=[.43,.39,.35], sand=[.96,.945,.918], bronze=[.58,.47,.36], dark=[.18,.13,.11];
+      const rgb=arr=>arr.join(' ');
+      const line=(x1,y1,x2,y2,color=[.82,.79,.75],width=.7)=>ops.push(`${rgb(color)} RG ${width} w ${x1} ${y1} m ${x2} ${y2} l S`);
       const box=(x,y,w,h,r,g,b)=>ops.push(`${r} ${g} ${b} rg ${x} ${y} ${w} ${h} re f`);
-      const text=(str,x,y,size=11,bold=false,r=0.14,g=0.18,b=0.20)=>{
+      const text=(str,x,y,size=11,bold=false,r=ink[0],g=ink[1],b=ink[2])=>{
         ops.push(`${r} ${g} ${b} rg BT /${bold?'F2':'F1'} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${esc(str)}) Tj ET`);
       };
-      box(0,0,595,842,0.985,0.977,0.956);
-      box(0,748,595,94,0.18,0.13,0.10);
-      text('DL EXPEDITIONS',46,792,23,true,1,1,1);
-      text('VIAJES QUE DEJAN HUELLA',47,773,9,false,.91,.80,.65);
-      text(receipt.preview?'VISTA PREVIA · SIN VALIDEZ':'COMPROBANTE DE ABONO',46,707,receipt.preview?17:19,true,receipt.preview?.72:.14,receipt.preview?.13:.18,receipt.preview?.12:.20);
-      text(receipt.preview?'Folio: NO ASIGNADO':'Folio: '+receipt.folio,46,680,11,true);
-      text('Fecha del pago: '+dlReceiptDate(receipt.payment.paid_at),46,657,11);
-      line(46,635,549,635);
-      text('Viajero',46,607,10,false,.45,.40,.34);
-      text(receipt.client.slice(0,74),46,588,13,true);
-      text('Expedición',46,559,10,false,.45,.40,.34);
-      text(receipt.expedition.slice(0,74),46,540,13,true);
-      text('Reserva: '+String(receipt.booking.id).slice(0,8).toUpperCase()+'   |   Viajeros: '+String(receipt.booking.travelers),46,514,10);
-      text('Método: '+(financePaymentMethods[receipt.payment.payment_method]||receipt.payment.payment_method||'No registrado'),46,493,10);
-      box(46,378,503,91,.93,.89,.83);
-      text('ABONO REGISTRADO',59,444,10,true,.39,.32,.25);
-      text(dlReceiptMoney(receipt.payment.amount_mxn),59,408,23,true);
-      text('Valor total de la reserva',46,351,11);text(dlReceiptMoney(receipt.total),360,351,12,true);
-      text('Abonado acumulado hasta este pago',46,323,11);text(dlReceiptMoney(receipt.paid),360,323,12,true);
-      line(46,308,549,308);
-      text('Saldo pendiente después del abono',46,282,12,true);text(dlReceiptMoney(receipt.balance),360,282,14,true);
-      text('Fechas de pago programadas',46,240,10,true,.39,.32,.25);
-      text(receipt.dueDates.length?receipt.dueDates.map(dlReceiptDate).join('  ·  '):'Sin fechas programadas verificables',46,218,10);
-      line(46,181,549,181);
-      text(receipt.preview?'DOCUMENTO DE PRUEBA: NO ACREDITA PAGOS NI PUEDE ENVIARSE AL VIAJERO.':'Este documento acredita el registro administrativo del abono indicado.',46,160,receipt.preview?8:9,receipt.preview,.72,.16,.13);
-      text('No sustituye un CFDI ni la conciliación del depósito con el banco.',46,146,9);
-      text('DL Expeditions  |  contacto@dlexpeditions.com  |  +52 55 3222 9273',46,114,9);
-      if(receipt.preview){
-        // Marca diagonal central visible, integrada en el PDF (no depende del visor).
-        ops.push('q 0.86 0.20 0.16 rg 0.73 0.68 -0.68 0.73 125 335 cm BT /F2 43 Tf 0 0 Td (PRUEBA) Tj ET Q');
-        ops.push('q 0.86 0.20 0.16 rg 0.73 0.68 -0.68 0.73 175 285 cm BT /F2 22 Tf 0 0 Td (SIN VALIDEZ) Tj ET Q');
+      const limit=(value,max)=>{const v=String(value??'');return v.length>max?v.slice(0,max-3)+'...':v;};
+      const label=(str,x,y)=>text(str.toUpperCase(),x,y,8.3,true,...muted);
+      const isPreview=Boolean(receipt.preview);
+      // A4: composición editorial consistente, márgenes amplios y columnas alineadas.
+      box(0,0,595,842,.99,.985,.972);
+      box(0,750,595,92,...dark);
+      // Monograma DL oficial incrustado: visible incluso sin conexión.
+      ops.push('q 61 0 0 61 47 766 cm /Im1 Do Q');
+      text('DE LUNA',126,802,18,true,1,1,1);
+      text('EXPEDITIONS',126,780,18,true,1,1,1);
+      text('VIAJES QUE DEJAN HUELLA',126,764,8,false,.89,.80,.69);
+      // La marca de prueba aparece en una banda discreta, no encima de los importes.
+      if(isPreview){
+        box(46,698,503,32,.98,.936,.92);
+        text('VISTA PREVIA  /  PRUEBA SIN VALIDEZ',60,709,11,true,.68,.18,.15);
+      }else{
+        text('COMPROBANTE DE ABONO',46,712,16,true,...dark);
       }
+      label('Folio',46,669);
+      text(isPreview?'NO ASIGNADO':String(receipt.folio),46,649,12,true,...ink);
+      label('Fecha de pago',343,669);
+      text(dlReceiptDate(receipt.payment.paid_at),343,649,12,true,...ink);
+      line(46,629,549,629);
+      // Identificación del viajero y del viaje, con líneas claras y sin bloques amontonados.
+      label('Viajero',46,606);
+      text(limit(receipt.client,46),46,584,15,true,...ink);
+      label('Expedición',46,556);
+      text(limit(receipt.expedition,46),46,534,14,true,...ink);
+      label('Reserva',46,507);
+      text(String(receipt.booking.id).slice(0,8).toUpperCase(),46,488,10.5,true,...ink);
+      label('Viajeros',235,507);
+      text(String(receipt.booking.travelers),235,488,10.5,true,...ink);
+      label('Método de pago',343,507);
+      text(limit(financePaymentMethods[receipt.payment.payment_method]||receipt.payment.payment_method||'No registrado',28),343,488,10.5,true,...ink);
+      // Importe principal: cifra grande en una banda serena, sin marcas superpuestas.
+      box(46,372,503,88,.941,.915,.871);
+      label('Abono registrado',65,432);
+      text(dlReceiptMoney(receipt.payment.amount_mxn),65,394,26,true,...dark);
+      // Resumen financiero en dos columnas con ancho suficiente para cada cifra.
+      label('Detalle financiero',46,347);
+      text('Valor total de la reserva',46,319,10.5,false,...ink);
+      text(dlReceiptMoney(receipt.total),400,319,12,true,...ink);
+      line(46,305,549,305,[.88,.85,.81],.5);
+      text('Abonado acumulado',46,282,10.5,false,...ink);
+      text(dlReceiptMoney(receipt.paid),400,282,12,true,...ink);
+      line(46,267,549,267,[.78,.72,.65],.9);
+      text('SALDO PENDIENTE',46,239,10.5,true,...dark);
+      text(dlReceiptMoney(receipt.balance),400,238,14,true,...dark);
+      // Calendario y leyenda independiente.
+      label('Próximo vencimiento programado',46,195);
+      text(receipt.dueDates.length?limit(receipt.dueDates.map(dlReceiptDate).join('   /   '),70):'Sin fechas programadas verificables',46,175,10.5,false,...ink);
+      line(46,150,549,150);
+      if(isPreview){
+        text('PRUEBA SIN VALIDEZ  -  NO ENVIAR AL VIAJERO',46,130,10,true,.69,.19,.15);
+        text('Este documento no acredita la recepción de dinero.',46,113,9,false,...muted);
+      }else{
+        text('Registro administrativo del abono indicado.',46,130,9.5,false,...muted);
+        text('No sustituye una factura (CFDI) ni una conciliación bancaria.',46,113,9,false,...muted);
+      }
+      line(46,90,549,90,[.83,.78,.71],.7);
+      text('DL EXPEDITIONS',46,71,9,true,...dark);
+      text('contacto@dlexpeditions.com  |  +52 55 3222 9273',182,71,8.5,false,...muted);
       const stream=ops.join('\n')+'\n';
       // Ensamblado PDF binario compatible con caracteres acentuados WinAnsi.
       const toBytes=s=>Uint8Array.from([...s].map(c=>{const n=c.charCodeAt(0);return n<256?n:63;}));
       const streamBytes=toBytes(stream);
+      // Identidad visual oficial de DL Expeditions (JPEG codificado dentro de este HTML).
+      const logoBytes=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
       const objects=[
         '<< /Type /Catalog /Pages 2 0 R >>',
         '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << /Im1 7 0 R >> >> /Contents 6 0 R >>',
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
       ];
@@ -2442,10 +2476,13 @@ body.logged-in .dl-collection-trigger[aria-expanded="true"]{background:#f8f3ec!i
       putStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
       objects.forEach((obj,i)=>{offsets.push(position);putStr(`${i+1} 0 obj\n${obj}\nendobj\n`);});
       offsets.push(position);putStr(`6 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);put(streamBytes);putStr('endstream\nendobj\n');
+      offsets.push(position);
+      putStr(`7 0 obj\n<< /Type /XObject /Subtype /Image /Width 180 /Height 180 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBytes.length} >>\nstream\n`);
+      put(logoBytes);putStr('\nendstream\nendobj\n');
       const xref=position;
-      putStr('xref\n0 7\n0000000000 65535 f \n');
+      putStr('xref\n0 8\n0000000000 65535 f \n');
       for(const off of offsets.slice(1))putStr(String(off).padStart(10,'0')+' 00000 n \n');
-      putStr(`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      putStr(`trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
       const blob=new Blob(chunks,{type:'application/pdf'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=url;link.download=(receipt.preview?'DL_VISTA_PREVIA_'+String(receipt.payment.id).slice(0,8):receipt.folio)+'.pdf';document.body.appendChild(link);link.click();link.remove();
